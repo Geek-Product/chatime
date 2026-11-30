@@ -16,8 +16,7 @@ permissions:
 
 jobs:
   build-push:
-    runs-on: 
-    #runner on server coba
+    runs-on:
       group: server local
       labels: self-hosted
     steps:
@@ -44,7 +43,7 @@ jobs:
 
   deploy:
     needs: build-push
-    runs-on: 
+    runs-on:
       group: server local
       labels: self-hosted
     environment: prod
