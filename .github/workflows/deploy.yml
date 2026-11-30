@@ -17,6 +17,7 @@ permissions:
 jobs:
   build-push:
     runs-on: 
+    #runner on server coba
       group: server local
       labels: self-hosted
     steps:
