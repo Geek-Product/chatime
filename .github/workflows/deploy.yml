@@ -15,7 +15,74 @@ permissions:
   packages: write
 
 jobs:
+  sonarqube:
+    runs-on:
+      group: "server local"
+      labels: [self-hosted, Linux, X64]
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch SonarQube configuration from Infisical
+        shell: bash
+        env:
+          INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN }}
+          INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}
+          INFISICAL_URL: ${{ secrets.INFISICAL_URL }}
+          INFISICAL_ENV: ${{ secrets.INFISICAL_ENV }}
+          INFISICAL_PATH: ${{ secrets.INFISICAL_PATH }}
+        run: |
+          set -euo pipefail
+          umask 077
+          command -v infisical >/dev/null || {
+            echo "::error::Infisical CLI is not installed on runner"
+            exit 1
+          }
+          test -n "$INFISICAL_URL"
+          test -n "$INFISICAL_PROJECT_ID"
+          export INFISICAL_DISABLE_UPDATE_CHECK=true
+          export INFISICAL_DOMAIN="${INFISICAL_URL%/}"
+          infisical export \
+            --projectId="$INFISICAL_PROJECT_ID" \
+            --env="$INFISICAL_ENV" \
+            --path="$INFISICAL_PATH" \
+            --format=dotenv-eval \
+            --output-file=.env.infisical
+          chmod 600 .env.infisical
+
+      - name: Run SonarQube scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          . ./.env.infisical
+          set +a
+          test -n "${SONAR_HOST_URL:-}" || {
+            echo "::error::Missing SONAR_HOST_URL in Infisical"
+            exit 1
+          }
+          test -n "${SONAR_TOKEN:-}" || {
+            echo "::error::Missing SONAR_TOKEN in Infisical"
+            exit 1
+          }
+          docker run --rm --network host \
+            -e SONAR_HOST_URL \
+            -e SONAR_TOKEN \
+            -v "$PWD:/usr/src" \
+            sonarsource/sonar-scanner-cli:latest \
+            -Dsonar.projectKey=chatime \
+            -Dsonar.projectName=Chatime \
+            -Dsonar.sources=server,web \
+            -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**,**/coverage/**,**/uploads/** \
+            -Dsonar.sourceEncoding=UTF-8 \
+            -Dsonar.qualitygate.wait=true
+
+      - name: Cleanup SonarQube secrets
+        if: always()
+        run: rm -f .env.infisical
+
   build-push:
+    needs: sonarqube
     runs-on:
       group: "server local"
       labels: [self-hosted, Linux, X64]
