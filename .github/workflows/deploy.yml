@@ -16,7 +16,9 @@ permissions:
 
 jobs:
   build-push:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: 
+      group: server local
+      labels: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -41,7 +43,9 @@ jobs:
 
   deploy:
     needs: build-push
-    runs-on: [self-hosted, linux, x64]
+    runs-on: 
+      group: server local
+      labels: [self-hosted, linux, x64]
     environment: prod
     steps:
       - uses: actions/checkout@v4
