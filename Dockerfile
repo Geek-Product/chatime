@@ -24,6 +24,9 @@ COPY --from=build --chown=node:node /app/package.json ./package.json
 COPY --from=build --chown=node:node /app/server ./server
 COPY --from=build --chown=node:node /app/web/dist ./web/dist
 
+# Named upload volume must be writable by runtime user.
+RUN mkdir -p /app/server/uploads && chown -R node:node /app/server/uploads
+
 USER node
 
 EXPOSE 4001
