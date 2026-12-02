@@ -17,10 +17,15 @@
     "gen:vapid": "npm --workspace server run gen:vapid",
     "build": "npm --workspace web run build",
     "start": "npm --workspace server run start",
-    "typecheck": "npm --workspace web run typecheck && npm --workspace server run typecheck"
+    "typecheck": "npm --workspace web run typecheck && npm --workspace server run typecheck",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage --coverage.reportsDirectory=server/coverage --coverage.reporter=lcov,text,html"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^9.2.1",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "argon2@0.44.0": true,
