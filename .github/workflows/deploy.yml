@@ -21,6 +21,10 @@ jobs:
       labels: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
       - name: Run tests with coverage
         run: ./scripts/ci/test-coverage.sh
       - uses: actions/upload-artifact@v4
@@ -30,7 +34,7 @@ jobs:
           retention-days: 1
 
   sonarqube:
-    needs: tests
+    needs: deploy
     continue-on-error: true
     runs-on:
       group: "server local"

@@ -21,3 +21,13 @@ describe('HTTP error helpers', () => {
     expect(notFound()).toMatchObject({ status: 404, code: 'NOT_FOUND' });
   });
 });
+
+describe('HttpError', () => {
+  it('preserves Error identity and metadata', () => {
+    const error = forbidden('Private resource');
+    expect(error).toBeInstanceOf(Error);
+    expect(error.status).toBe(403);
+    expect(error.code).toBe('FORBIDDEN');
+    expect(error.message).toBe('Private resource');
+  });
+});
