@@ -50,6 +50,12 @@ jobs:
             --output-file=.env.infisical
           chmod 600 .env.infisical
 
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests with coverage
+        run: npm run test:coverage
+
       - name: Run SonarQube scan
         shell: bash
         run: |
@@ -74,6 +80,7 @@ jobs:
             -Dsonar.projectName=Chatime \
             -Dsonar.sources=server,web \
             -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/build/**,**/coverage/**,**/uploads/** \
+            -Dsonar.javascript.lcov.reportPaths=server/coverage/lcov.info \
             -Dsonar.sourceEncoding=UTF-8 \
             -Dsonar.qualitygate.wait=false
 
