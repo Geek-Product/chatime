@@ -55,8 +55,8 @@ jobs:
             -e POSTGRES_PASSWORD=postgres \
             -e POSTGRES_DB=team_chat_test \
             -p 55432:5432 postgres:17
-          for i in $(seq 1 30); do
-            if docker exec chatime-migration-db pg_isready -U postgres -d team_chat_test >/dev/null 2>&1; then
+          for i in $(seq 1 60); do
+            if docker exec chatime-migration-db psql -U postgres -d team_chat_test -Atc 'select 1' >/dev/null 2>&1; then
               exit 0
             fi
             sleep 2
