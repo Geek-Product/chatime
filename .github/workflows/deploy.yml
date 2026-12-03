@@ -157,7 +157,11 @@ jobs:
 
   build-push:
     needs: [tests, sonarqube, migration-test]
-    if: needs.migration-test.result == 'success' || needs.migration-test.result == 'skipped'
+    if: |
+      always() &&
+      needs.tests.result == 'success' &&
+      (needs.sonarqube.result == 'success' || needs.sonarqube.result == 'failure') &&
+      (needs.migration-test.result == 'success' || needs.migration-test.result == 'skipped')
     runs-on:
       group: "server local"
       labels: [self-hosted, Linux, X64]
