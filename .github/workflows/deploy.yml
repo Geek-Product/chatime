@@ -70,6 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           npm ci
+          docker exec chatime-migration-db psql -U postgres -d team_chat_test -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA IF NOT EXISTS chatime'
           (cd server && npx drizzle-kit push --force)
       - name: Verify migration
         shell: bash
@@ -388,6 +389,7 @@ jobs:
           . /opt/chatime/.env
           set +a
           docker pull postgres:17 >/dev/null
+          docker run --rm --network host postgres:17 psql "$CHATIME_DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA IF NOT EXISTS chatime'
           docker run --rm --network host -e DATABASE_URL="$CHATIME_DATABASE_URL" "$CHATIME_IMAGE" sh -c 'cd /app/server && npx drizzle-kit push --force'
           REMOTE_MIGRATION
           fi
