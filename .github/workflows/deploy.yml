@@ -63,26 +63,14 @@ jobs:
           done
           docker logs chatime-migration-db
           exit 1
-      - name: Apply base schema and migrations
+      - name: Apply schema with Drizzle Kit
         shell: bash
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:55432/team_chat_test
         run: |
           set -euo pipefail
-          docker exec -i chatime-migration-db psql -U postgres -d team_chat_test \
-            -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA IF NOT EXISTS chatime'
-          docker exec -i chatime-migration-db psql -U postgres -d team_chat_test \
-            -v ON_ERROR_STOP=1 --single-transaction < server/drizzle/0000_baseline.sql
-          docker exec -i chatime-migration-db psql -U postgres -d team_chat_test \
-            -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA IF NOT EXISTS drizzle; CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint)'
-          for migration in server/drizzle/*.sql; do
-            [ "$(basename "$migration")" = "0000_baseline.sql" ] && continue
-            tag="$(basename "$migration" .sql)"
-            hash="$(sha256sum "$migration" | awk '{print $1}')"
-            when="$(grep -o '"when": [0-9]*' server/drizzle/meta/_journal.json | tail -1 | awk '{print $2}')"
-            docker exec -i chatime-migration-db psql -U postgres -d team_chat_test \
-              -v ON_ERROR_STOP=1 --single-transaction < "$migration"
-            docker exec chatime-migration-db psql -U postgres -d team_chat_test \
-              -v ON_ERROR_STOP=1 -c "INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES ('$hash', $when)"
-          done
+          npm ci
+          (cd server && npx drizzle-kit push --force)
       - name: Verify migration
         shell: bash
         run: |
@@ -394,25 +382,13 @@ jobs:
 
           if [ "${{ needs.changes.outputs.database }}" = "true" ]; then
             echo "Applying database migrations..."
-            ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" bash -s <<'REMOTE_MIGRATION'
+            CHATIME_IMAGE="$CHATIME_IMAGE" ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" bash -s <<'REMOTE_MIGRATION'
           set -euo pipefail
           set -a
           . /opt/chatime/.env
           set +a
           docker pull postgres:17 >/dev/null
-          docker run --rm --network host postgres:17 psql "$CHATIME_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE SCHEMA IF NOT EXISTS drizzle; CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint); INSERT INTO drizzle.__drizzle_migrations (hash, created_at) SELECT '518a18b6ed0714934e5bdde03085370c1993760f8d019b9f1649eb99db4a8c5c', 1796282000707 WHERE NOT EXISTS (SELECT 1 FROM drizzle.__drizzle_migrations);"
-          for migration in /opt/chatime/server/drizzle/*.sql; do
-            [ "$(basename "$migration")" = "0000_baseline.sql" ] && continue
-            hash=$(sha256sum "$migration" | cut -d ' ' -f1)
-            when=$(grep -o '"when": [0-9]*' /opt/chatime/server/drizzle/meta/_journal.json | tail -1 | cut -d ':' -f2 | tr -d ' ')
-            if ! docker run --rm --network host postgres:17 psql "$CHATIME_DATABASE_URL" -Atc "SELECT 1 FROM drizzle.__drizzle_migrations WHERE hash = '$hash'" | grep -q 1; then
-              {
-                printf '%s\n' "SELECT pg_advisory_lock(742001);"
-                cat "$migration"
-                printf '%s\n' "INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES ('$hash', $when); SELECT pg_advisory_unlock(742001);"
-              } | docker run --rm -i --network host -v /opt/chatime/server/drizzle:/migrations:ro postgres:17 psql "$CHATIME_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction
-            fi
-          done
+          docker run --rm --network host -e DATABASE_URL="$CHATIME_DATABASE_URL" "$CHATIME_IMAGE" sh -c 'cd /app/server && npx drizzle-kit push --force'
           REMOTE_MIGRATION
           fi
 
