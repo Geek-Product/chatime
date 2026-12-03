@@ -413,7 +413,7 @@ jobs:
               } | docker run --rm -i --network host -v /opt/chatime/server/drizzle:/migrations:ro postgres:17 psql "$CHATIME_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction
             fi
           done
-REMOTE_MIGRATION
+          REMOTE_MIGRATION
           fi
 
           # Eksekusi logika deploy yang sudah terpusat di deploy.sh (sangat singkat)
