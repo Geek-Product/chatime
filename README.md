@@ -91,7 +91,7 @@ team-chat/
 │   └── uploads/              # attachment storage (gitignored; path = UPLOAD_DIR)
 │
 └── web/                      # React single-page app
-    ├── vite.config.ts        # dev server :5173, proxies /api → :4001, serves/copies pwa/
+    ├── vite.config.ts        # dev server :5173, proxies /api → :4000, serves/copies pwa/
     ├── public/               # gifs and stickers
     └── src/
         ├── main.tsx          # providers: Query, Auth, Router, Theme, Profile
@@ -305,11 +305,14 @@ selected day, and everything coming up in the visible range.
 
 - **In-app**: unread badges, bold channel names, tab title `(n) Team Chat`, mention toast, bell
   dropdown, "Mentions & activity" view.
-- **Push**: Preferences → Push notifications subscribes the device to Web Push. New channel and DM
-  messages push to every member; each service worker shows the notification only when that device
-  has no focused window, so minimized tabs and installed PWAs still alert. The payload carries the
-  unread total, mirrored onto the app icon with the Badging API (where supported). Requires HTTPS
-  or `localhost`.
+- **Push**: click **Enable** in the notification banner (shown on desktop and mobile) or use
+  Preferences → Push notifications to subscribe the device. New channel and DM messages push to
+  every member; each service worker shows the notification only when that device has no focused
+  window, so minimized tabs and installed PWAs still alert. A newer message in the same channel
+  re-alerts instead of silently replacing the previous one. The payload carries the unread total,
+  mirrored onto the app icon with the Badging API (where supported). Turning push off is remembered
+  per browser, so it is never re-subscribed silently; re-enable it from the same place. Requires
+  HTTPS or `localhost`.
 - **Sound**: chime per incoming message (triple chime for mentions); toggle under Preferences →
   Message sounds. Stored per browser (`tc.sound`); the first click/keypress arms audio.
 
@@ -394,11 +397,12 @@ Set `NODE_ENV=production`, a strong `JWT_SECRET`, real `VAPID_*` keys, `APP_URL`
 `CHATIME_DATABASE_URL` in `.env`. Postgres is deployed separately — see
 [Postgres on this server](#postgres-on-this-server-srvdb-chatime).
 
-CI (`.github/workflows/deploy.yml`) builds `ghcr.io/<repo>:prod|dev`, copies `docker-compose.yml`
-and `deploy/deploy.sh` to `/opt/chatime`, writes that environment's secrets from Infisical to
-`/opt/chatime/.env`, then runs `deploy.sh`, which pulls the image and runs
-`docker compose up -d --no-build`. Infisical must define `CHATIME_DATABASE_URL`, `JWT_SECRET`,
-`APP_URL`, `VAPID_*` and `UPLOAD_MAX_MB`.
+CI (`.github/workflows/deploy.yml`) builds `ghcr.io/geek-product/chatime:main-<sha>` and moves
+`:latest`, copies `docker-compose.yml` and `deploy/deploy.sh` to `/opt/chatime`, writes that
+environment's secrets from Infisical to `/opt/chatime/.env`, then runs `deploy.sh`, which pulls the
+image and runs `docker compose up -d --no-build`. Infisical must define
+`CHATIME_DATABASE_URL`, `JWT_SECRET`, `APP_URL`, `UPLOAD_MAX_MB` and `CLIENT_ORIGIN`; `VAPID_*` is
+optional and only forwarded when both keys are present.
 
 ### Enabling Web Push on a deployed server
 
@@ -408,10 +412,13 @@ Three things must be true on the server, otherwise the app runs without notifica
    (`https://…`, or `http://localhost`). If the app is opened as `http://<server-ip>:4001`, push
    cannot work. Put the container behind TLS (reverse proxy or tunnel) and set `APP_URL` to that
    `https://` URL.
-2. **VAPID keys in the server environment.** `npm run gen:vapid` generates a pair in `.env`; add
-   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT=mailto:you@example.com` to the same
-   Infisical environment. The deploy workflow writes them into `/opt/chatime/.env`. Generate the
-   pair once and keep it: changing the keys invalidates every existing subscription.
+2. **VAPID keys in the server environment.** Add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and
+   `VAPID_SUBJECT=mailto:you@example.com` to the same Infisical environment; the deploy workflow
+   writes them into `/opt/chatime/.env` (and warns in the job log if they are missing). To read an
+   existing pair locally, run `grep '^VAPID_PUBLIC_KEY=' .env` for the public key — it is safe to
+   share — and keep the private key off any chat or ticket. If `.env` has no pair yet,
+   `npm run gen:vapid` generates one (it refuses to overwrite an existing pair). Generate the pair
+   once and keep it: changing the keys invalidates every existing subscription.
 3. **One subscription per browser/device.** After redeploying, open the app over HTTPS and click
    **Enable** in the banner (or Preferences → Push notifications), then allow notifications in the
    browser prompt.
