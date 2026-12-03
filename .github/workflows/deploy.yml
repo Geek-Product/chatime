@@ -34,7 +34,7 @@ jobs:
           retention-days: 1
 
   sonarqube:
-    needs: deploy
+    needs: tests
     continue-on-error: true
     runs-on:
       group: "server local"
@@ -79,7 +79,7 @@ jobs:
         run: rm -f .env.infisical
 
   build-push:
-    needs: tests
+    needs: [tests, sonarqube]
     runs-on:
       group: "server local"
       labels: [self-hosted, Linux, X64]
@@ -102,8 +102,14 @@ jobs:
           tags: |
             ghcr.io/geek-product/chatime:main-${{ github.sha }}
             ghcr.io/geek-product/chatime:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=local,src=/opt/chatime/.buildx-cache
+          cache-to: type=local,dest=/opt/chatime/.buildx-cache-new,mode=max
+
+      - name: Rotate local Docker cache
+        if: success()
+        run: |
+          rm -rf /opt/chatime/.buildx-cache
+          mv /opt/chatime/.buildx-cache-new /opt/chatime/.buildx-cache
 
   deploy:
     needs: build-push
