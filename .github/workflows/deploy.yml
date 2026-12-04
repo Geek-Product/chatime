@@ -383,7 +383,7 @@ jobs:
 
           if [ "${{ needs.changes.outputs.database }}" = "true" ]; then
             echo "Applying database migrations..."
-            CHATIME_IMAGE="$CHATIME_IMAGE" ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" bash -s <<'REMOTE_MIGRATION'
+            ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" "CHATIME_IMAGE='$CHATIME_IMAGE' bash -s" <<'REMOTE_MIGRATION'
           set -euo pipefail
           set -a
           . /opt/chatime/.env
