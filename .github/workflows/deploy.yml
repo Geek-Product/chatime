@@ -18,7 +18,7 @@ jobs:
   changes:
     runs-on:
       group: "server local"
-      labels: [self-hosted, Linux, X64]
+      labels: [self-hosted]
     outputs:
       database: ${{ steps.detect.outputs.database }}
     steps:
@@ -42,7 +42,7 @@ jobs:
     if: needs.changes.outputs.database == 'true'
     runs-on:
       group: "server local"
-      labels: [self-hosted, Linux, X64]
+      labels: [self-hosted]
     steps:
       - uses: actions/checkout@v4
       - name: Start disposable test database
@@ -84,7 +84,7 @@ jobs:
   tests:
     runs-on:
       group: "server local"
-      labels: [self-hosted, Linux, X64]
+      labels: [self-hosted]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -104,7 +104,7 @@ jobs:
     continue-on-error: true
     runs-on:
       group: "server local"
-      labels: [self-hosted, Linux, X64]
+      labels: [self-hosted]
     environment: prod
     steps:
       - uses: actions/checkout@v4
@@ -153,7 +153,7 @@ jobs:
       (needs.migration-test.result == 'success' || needs.migration-test.result == 'skipped')
     runs-on:
       group: "server local"
-      labels: [self-hosted, Linux, X64]
+      labels: [self-hosted]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -190,7 +190,7 @@ jobs:
       (needs.migration-test.result == 'success' || needs.migration-test.result == 'skipped')
     runs-on:
       group: "server local"
-      labels: [self-hosted, Linux, X64]
+      labels: [self-hosted]
     environment: prod
     steps:
       - uses: actions/checkout@v4
