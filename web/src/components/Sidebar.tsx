@@ -13,7 +13,33 @@ import { useProfile } from '../lib/profile';
 import { socket } from '../lib/socket';
 import { useTheme } from '../lib/theme';
 import { useDismiss } from '../lib/useDismiss';
-import type { Channel, Conversation, Member, UnreadChannel, UnreadConversation, User, Workspace } from '../lib/types';
+import type { Channel, Conversation, Member, OfficeAbsence, UnreadChannel, UnreadConversation, User, Workspace } from '../lib/types';
+
+const localDay = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const shortDay = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
+function OutBadge({ absence, onLight = false }: { absence: OfficeAbsence; onLight?: boolean }) {
+  const range = absence.startDate === absence.endDate
+    ? shortDay(absence.startDate)
+    : `${shortDay(absence.startDate)} – ${shortDay(absence.endDate)}`;
+  return (
+    <span
+      title={`Out of office ${range}${absence.note ? ` — ${absence.note}` : ''}`}
+      className={clsx(
+        'shrink-0 rounded px-1 text-[9px] font-bold tracking-wide uppercase',
+        onLight ? 'bg-amber-100 text-amber-900' : 'bg-amber-400/20 text-amber-300',
+      )}
+    >
+      Out
+    </span>
+  );
+}
 
 function CreateChannelModal({
   workspaceId,
@@ -590,6 +616,15 @@ export function Sidebar({
   useDismiss(switcherRef, showSwitcher, () => setShowSwitcher(false));
   const pendingSignups = usePendingSignups(workspace.id, isAdmin).data?.users.length ?? 0;
 
+  // Anyone away today gets an "Out" badge beside their name in the sidebar.
+  const todayKey = localDay();
+  const { data: awayToday } = useQuery({
+    queryKey: ['absences', workspace.id, todayKey, todayKey],
+    queryFn: () => api.get<{ absences: OfficeAbsence[] }>(`/workspaces/${workspace.id}/absences?from=${todayKey}&to=${todayKey}`),
+    staleTime: 60_000,
+  });
+  const outOfOffice = new Map((awayToday?.absences ?? []).map((a) => [a.userId, a]));
+
   // Picking a channel, DM or view should reveal it instead of leaving the drawer over the chat.
   useEffect(() => {
     onCloseMobile?.();
@@ -628,6 +663,7 @@ export function Sidebar({
       >
         <Avatar name={c.other.displayName} color={c.other.avatarColor} photo={c.other.avatarUrl} size={18} online={isOnline} />
         <span className={clsx('truncate', !isActive && (isOnline ? 'text-white' : 'text-white/60'))}>{c.other.displayName}</span>
+        {outOfOffice.get(c.other.id) && <OutBadge absence={outOfOffice.get(c.other.id)!} onLight={isActive} />}
         {u > 0 && (
           <span className="ml-auto rounded-full bg-white/20 px-1.5 text-[10px] font-bold text-white">{u}</span>
         )}
@@ -874,6 +910,7 @@ export function Sidebar({
             >
               <Avatar name={m.displayName} color={m.avatarColor} photo={m.avatarUrl} size={20} online={online.has(m.id)} />
               <span className="truncate">{m.displayName}</span>
+              {outOfOffice.get(m.id) && <OutBadge absence={outOfOffice.get(m.id)!} />}
               {m.id === me.id && <span className="text-[10px] text-white/50">you</span>}
               {m.role === 'owner' && <span className="ml-auto text-[10px] text-amber-300">owner</span>}
             </button>

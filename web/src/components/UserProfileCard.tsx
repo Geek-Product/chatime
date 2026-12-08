@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Briefcase, CalendarDays, Mail, MessageSquare, Pencil, Shield, UserRound, Webhook, X } from 'lucide-react';
+import { Briefcase, CalendarDays, CalendarOff, Mail, MessageSquare, Pencil, Shield, UserRound, Webhook, X } from 'lucide-react';
 import { Avatar } from './Avatar';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth-context';
@@ -22,11 +22,22 @@ interface ProfileResponse {
     joinedAt: string;
     role: Member['role'];
     bot: boolean;
+    /** Nearest calendar absence covering or after today, if any. */
+    absence: { id: string; startDate: string; endDate: string; note: string | null } | null;
   };
 }
 
 const joined = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
+
+const localDay = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const dayMonth = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
 
 /** Floating profile card for the person selected via any name/avatar in the UI. */
 export function UserProfileCard() {
@@ -61,6 +72,16 @@ export function UserProfileCard() {
     ? { ...target, displayName: me.displayName, username: me.username, avatarColor: me.avatarColor, avatarUrl: me.avatarUrl }
     : target;
 
+  const today = localDay();
+  const absence = member?.absence;
+  const outNow = Boolean(absence && absence.startDate <= today && absence.endDate >= today);
+  const awaySoon = Boolean(absence && absence.startDate > today);
+  const span = absence
+    ? absence.startDate === absence.endDate
+      ? dayMonth(absence.startDate)
+      : `${dayMonth(absence.startDate)} – ${dayMonth(absence.endDate)}`
+    : '';
+
   return (
     <>
       <div className="fixed inset-0 z-40" onMouseDown={profile.closeProfile} />
@@ -91,6 +112,21 @@ export function UserProfileCard() {
             <span className={`inline-block h-2 w-2 rounded-full ${target.online ? 'bg-emerald-500' : 'bg-zinc-400'}`} />
             <span className={target.online ? 'text-emerald-700' : 'text-zinc-500'}>{target.online ? 'Online' : 'Offline'}</span>
           </p>
+
+          {absence && (outNow || awaySoon) && (
+            <div className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
+              <p className="flex items-center gap-1.5 font-bold">
+                <CalendarOff size={13} />
+                {outNow ? 'Out of office' : 'Away'}
+                <span className="font-semibold">
+                  {outNow
+                    ? absence.endDate === today ? '· today' : `· until ${dayMonth(absence.endDate)}`
+                    : `· ${span}`}
+                </span>
+              </p>
+              {absence.note && <p className="mt-0.5 pl-[19px] font-medium text-amber-800">{absence.note}</p>}
+            </div>
+          )}
 
           {error && <p className="mt-3 rounded bg-red-50 px-2 py-1.5 text-xs text-red-700">{(error as Error).message}</p>}
 

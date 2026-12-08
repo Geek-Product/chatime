@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../db/index';
-import { channelMembers, channels, users, workspaceMembers, workspaces } from '../db/schema';
+import { channelMembers, channels, officeAbsences, users, workspaceMembers, workspaces } from '../db/schema';
 import { assertWorkspaceAdmin, assertWorkspaceMember } from '../lib/access';
 import { adminWorkspaceIds } from '../lib/access-status';
 import { authenticate, requireUser } from '../lib/auth';
@@ -12,6 +12,9 @@ import { hub } from '../lib/hub';
 
 const slugify = (s: string) =>
   s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'workspace';
+
+const DAY_MS = 86_400_000;
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 export default async function workspaceRoutes(app: FastifyInstance) {
   app.addHook('preHandler', authenticate);
@@ -122,7 +125,28 @@ export default async function workspaceRoutes(app: FastifyInstance) {
     const { avatarAttachmentId, email, ...member } = row;
     // Same rule as the member list: only owners/admins see other people's addresses (and everyone sees their own).
     const canSeeEmail = !member.bot && (userId === user.id || me.role !== 'member');
-    return { member: { ...member, avatarUrl: avatarUrl(avatarAttachmentId), email: canSeeEmail ? email : null } };
+
+    // The card shows out-of-office status straight from the calendar. One day of slack covers
+    // timezones ahead of UTC; the client decides whether the range includes its own "today".
+    const [absence] = await db
+      .select({
+        id: officeAbsences.id,
+        startDate: officeAbsences.startDate,
+        endDate: officeAbsences.endDate,
+        note: officeAbsences.note,
+      })
+      .from(officeAbsences)
+      .where(and(
+        eq(officeAbsences.workspaceId, workspaceId),
+        eq(officeAbsences.userId, userId),
+        gte(officeAbsences.endDate, isoDay(new Date(Date.now() - DAY_MS))),
+      ))
+      .orderBy(officeAbsences.startDate)
+      .limit(1);
+
+    return {
+      member: { ...member, avatarUrl: avatarUrl(avatarAttachmentId), email: canSeeEmail ? email : null, absence: absence ?? null },
+    };
   });
 
   app.patch('/workspaces/:workspaceId/members/:userId', async (req) => {

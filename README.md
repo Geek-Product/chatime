@@ -299,7 +299,9 @@ The **Team calendar** entry in the sidebar opens a month view of who is away fro
 (`GET /workspaces/:id/absences?from=YYYY-MM-DD&to=YYYY-MM-DD`). **Mark me out** records inclusive
 first/last days plus an optional note; anyone can remove their own entries, and workspace
 owners/admins can remove anyone's. The view lists who is out today, the people away on the
-selected day, and everything coming up in the visible range.
+selected day, and everything coming up in the visible range. Entries also surface on each
+member's profile card as an out-of-office/away banner, and an amber **Out** badge appears beside
+away people in the sidebar's Direct messages and Members lists (hover it for the dates and note).
 
 ### Notifications
 
@@ -335,6 +337,9 @@ selected day, and everything coming up in the visible range.
 - Click any name or avatar to open a profile card (`GET /workspaces/:id/members/:userId`): role,
   join date, account age, email, online status, **Message** button. Emails are only included for
   workspace owners/admins (and for your own card); plain members see the rest without them.
+- **Out-of-office status** comes from the team calendar: the card shows a banner with the date
+  range and note for anyone currently away, or their next upcoming absence. Nothing extra to set —
+  saving an absence with **Mark me out** updates the profile automatically.
 - **Change password** (Preferences → Password): verifies the current password, stores an Argon2
   hash, revokes all refresh tokens (other devices are signed out), and issues a fresh session.
   Rate limited to 10 attempts/minute.

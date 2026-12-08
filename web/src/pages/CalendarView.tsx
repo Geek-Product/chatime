@@ -48,6 +48,7 @@ function MarkOutDialog({ workspaceId, initialDate, onClose }: { workspaceId: str
     }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['absences', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['member-profile', workspaceId] });
       toast.success('Marked as out of office');
       onClose();
     },
@@ -216,6 +217,7 @@ export default function CalendarView({ workspaceId, meId, isAdmin = false }: { w
     mutationFn: (id: string) => api.del(`/workspaces/${workspaceId}/absences/${id}`),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['absences', workspaceId] });
+      qc.invalidateQueries({ queryKey: ['member-profile', workspaceId] });
       toast.success('Absence removed');
     },
     onError: (e: Error) => toast.error(e.message),
