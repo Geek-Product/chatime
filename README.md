@@ -24,8 +24,9 @@ Requires: **Node.js 24.22.2+** (LTS), **PostgreSQL 14+** (running separately —
 ## Quick start
 
 ```bash
-cp .env.example .env     # then point DATABASE_URL at your Postgres
+cp .env.example .env     # then point DATABASE_URL at your local Postgres
 npm install
+npm run db:push
 npm run gen:vapid        # writes VAPID keys into .env (needed for desktop notifications)
 npm run dev              # API on :4000 + Vite on :5173
 ```
@@ -123,7 +124,7 @@ Run from the repository root.
 | --- | --- |
 | `npm run dev` | API (`tsx watch`) + Vite, side by side |
 | `npm run dev:api` / `dev:web` | Run just one of them |
-| `npm run db:push` | Generate/apply schema via Drizzle Kit (does not work with the pinned `drizzle-kit`) |
+| `npm run db:push` | Generate/apply local database schema via Drizzle Kit |
 | `npm run db:seed` | Create demo users, workspace "Acme", channels |
 | `npm run gen:vapid` | Generate Web Push keys into `.env` |
 | `npm run typecheck` | TypeScript check for web and server |
@@ -176,8 +177,7 @@ set as `CHATIME_DATABASE_URL` in `.env` (and applied by the root `docker-compose
 works from the host for `npm run dev`, Drizzle and `psql`, because Postgres listens on all interfaces
 on host port 5434. If the server's IP changes, update `DATABASE_URL` and `CHATIME_DATABASE_URL`.
 
-- Schema changes: edit `server/src/db/schema.ts`, regenerate `server/scripts/schema.sql` (see the header of that file) and apply it with `psql "$DATABASE_URL" -f server/scripts/schema.sql`.
-- `npm run db:push` is broken: `drizzle-kit` is pinned to `0.18`, which has no `push` command.
+- Schema changes: edit `server/src/db/schema.ts`, then run `npm run db:push` against your local database.
 - The server sets `search_path` to `chatime,public` and the SQL creates its objects in a `chatime`
   schema, so the DB role only needs `CREATE` on the database (an owned database no longer grants
   `CREATE` on `public` in Postgres 15+). Create the schema once: `CREATE SCHEMA chatime;`.

@@ -4,8 +4,7 @@ import {
   date,
   index,
   integer,
-  pgEnum,
-  pgTable,
+  pgSchema,
   primaryKey,
   text,
   timestamp,
@@ -15,14 +14,16 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 
-export const memberRole = pgEnum('member_role', ['owner', 'admin', 'member']);
-export const joinRequestStatus = pgEnum('join_request_status', ['pending', 'accepted', 'declined']);
+const chatime = pgSchema('chatime');
+
+export const memberRole = chatime.enum('member_role', ['owner', 'admin', 'member']);
+export const joinRequestStatus = chatime.enum('join_request_status', ['pending', 'accepted', 'declined']);
 
 const id = () => uuid('id').primaryKey().defaultRandom();
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
 
-export const users = pgTable('users', {
+export const users = chatime.table('users', {
   id: id(),
   email: varchar('email', { length: 255 }).notNull(),
   username: varchar('username', { length: 32 }).notNull(),
@@ -41,7 +42,7 @@ export const users = pgTable('users', {
   uniqueIndex('users_username_unique').on(sql`lower(${t.username})`),
 ]);
 
-export const refreshTokens = pgTable('refresh_tokens', {
+export const refreshTokens = chatime.table('refresh_tokens', {
   id: id(),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   tokenHash: text('token_hash').notNull().unique(),
@@ -54,7 +55,7 @@ export const refreshTokens = pgTable('refresh_tokens', {
  * Sign-up waiting list: every new account starts pending; a workspace admin approves or declines it.
  * `decision` stays 'pending' until an owner/admin acts.
  */
-export const joinRequests = pgTable('join_requests', {
+export const joinRequests = chatime.table('join_requests', {
   userId: uuid('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
   status: joinRequestStatus('status').notNull().default('pending'),
   message: varchar('message', { length: 500 }),
@@ -63,7 +64,7 @@ export const joinRequests = pgTable('join_requests', {
   createdAt: createdAt(),
 }, (t) => [index('join_requests_status_idx').on(t.status, t.createdAt)]);
 
-export const workspaces = pgTable('workspaces', {
+export const workspaces = chatime.table('workspaces', {
   id: id(),
   name: varchar('name', { length: 80 }).notNull(),
   slug: varchar('slug', { length: 80 }).notNull().unique(),
@@ -71,7 +72,7 @@ export const workspaces = pgTable('workspaces', {
   createdAt: createdAt(),
 });
 
-export const workspaceMembers = pgTable('workspace_members', {
+export const workspaceMembers = chatime.table('workspace_members', {
   workspaceId: uuid('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   role: memberRole('role').notNull().default('member'),
@@ -81,7 +82,7 @@ export const workspaceMembers = pgTable('workspace_members', {
   index('workspace_members_user_idx').on(t.userId),
 ]);
 
-export const channels = pgTable('channels', {
+export const channels = chatime.table('channels', {
   id: id(),
   workspaceId: uuid('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
   name: varchar('name', { length: 80 }).notNull(),
@@ -91,7 +92,7 @@ export const channels = pgTable('channels', {
   createdAt: createdAt(),
 }, (t) => [uniqueIndex('channels_workspace_name_unique').on(t.workspaceId, sql`lower(${t.name})`)]);
 
-export const channelMembers = pgTable('channel_members', {
+export const channelMembers = chatime.table('channel_members', {
   channelId: uuid('channel_id').notNull().references(() => channels.id, { onDelete: 'cascade' }),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   lastReadAt: timestamp('last_read_at', { withTimezone: true }).notNull().defaultNow(),
@@ -102,7 +103,7 @@ export const channelMembers = pgTable('channel_members', {
 ]);
 
 /** A 1:1 conversation between two users of the same workspace. */
-export const directConversations = pgTable('direct_conversations', {
+export const directConversations = chatime.table('direct_conversations', {
   id: id(),
   workspaceId: uuid('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
   // Ordered so (userA, userB) is unique per pair.
@@ -114,7 +115,7 @@ export const directConversations = pgTable('direct_conversations', {
   index('direct_conversations_user_b_idx').on(t.userB),
 ]);
 
-export const directConversationReads = pgTable('direct_conversation_reads', {
+export const directConversationReads = chatime.table('direct_conversation_reads', {
   conversationId: uuid('conversation_id').notNull().references(() => directConversations.id, { onDelete: 'cascade' }),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   lastReadAt: timestamp('last_read_at', { withTimezone: true }).notNull().defaultNow(),
@@ -124,7 +125,7 @@ export const directConversationReads = pgTable('direct_conversation_reads', {
 ]);
 
 /** Either channelId (channel message) or directConversationId (1:1 DM) is set. */
-export const messages = pgTable('messages', {
+export const messages = chatime.table('messages', {
   id: id(),
   channelId: uuid('channel_id').references(() => channels.id, { onDelete: 'cascade' }),
   directConversationId: uuid('direct_conversation_id').references(() => directConversations.id, { onDelete: 'cascade' }),
@@ -140,7 +141,7 @@ export const messages = pgTable('messages', {
   index('messages_parent_idx').on(t.parentId).where(sql`${t.parentId} is not null`),
 ]);
 
-export const attachments = pgTable('attachments', {
+export const attachments = chatime.table('attachments', {
   id: id(),
   uploaderId: uuid('uploader_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   messageId: uuid('message_id').references(() => messages.id, { onDelete: 'cascade' }),
@@ -157,7 +158,7 @@ export const attachments = pgTable('attachments', {
   index('attachments_uploader_idx').on(t.uploaderId),
 ]);
 
-export const messageMentions = pgTable('message_mentions', {
+export const messageMentions = chatime.table('message_mentions', {
   messageId: uuid('message_id').notNull().references(() => messages.id, { onDelete: 'cascade' }),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   readAt: timestamp('read_at', { withTimezone: true }),
@@ -166,13 +167,13 @@ export const messageMentions = pgTable('message_mentions', {
   index('message_mentions_user_idx').on(t.userId),
 ]);
 
-export const reactions = pgTable('reactions', {
+export const reactions = chatime.table('reactions', {
   messageId: uuid('message_id').notNull().references(() => messages.id, { onDelete: 'cascade' }),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   emoji: varchar('emoji', { length: 16 }).notNull(),
 }, (t) => [primaryKey({ columns: [t.messageId, t.userId, t.emoji] })]);
 
-export const pushSubscriptions = pgTable('push_subscriptions', {
+export const pushSubscriptions = chatime.table('push_subscriptions', {
   id: id(),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   endpoint: text('endpoint').notNull().unique(),
@@ -186,7 +187,7 @@ export const pushSubscriptions = pgTable('push_subscriptions', {
  * Incoming webhook: external platforms POST to `/api/webhooks/:id/:token`. Only the token's sha256 is
  * stored; messages are authored by a bot user owned by this row.
  */
-export const webhooks = pgTable('webhooks', {
+export const webhooks = chatime.table('webhooks', {
   id: id(),
   channelId: uuid('channel_id').notNull().references(() => channels.id, { onDelete: 'cascade' }),
   workspaceId: uuid('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
@@ -205,7 +206,7 @@ export const webhooks = pgTable('webhooks', {
 ]);
 
 /** Audit trail of deliveries, pruned to the newest 200 per webhook. */
-export const webhookDeliveries = pgTable('webhook_deliveries', {
+export const webhookDeliveries = chatime.table('webhook_deliveries', {
   id: id(),
   webhookId: uuid('webhook_id').notNull().references(() => webhooks.id, { onDelete: 'cascade' }),
   // No FK: messages outlive the webhook that created them.
@@ -217,7 +218,7 @@ export const webhookDeliveries = pgTable('webhook_deliveries', {
 }, (t) => [index('webhook_deliveries_webhook_idx').on(t.webhookId, t.createdAt)]);
 
 /** Days a member is away from the office, shown on the team calendar. Dates are inclusive calendar days. */
-export const officeAbsences = pgTable('office_absences', {
+export const officeAbsences = chatime.table('office_absences', {
   id: id(),
   workspaceId: uuid('workspace_id').notNull().references(() => workspaces.id, { onDelete: 'cascade' }),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),

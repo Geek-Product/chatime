@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { db } from '../db/index';
-import { channelMembers, messageMentions, messages, reactions, users, workspaceMembers } from '../db/schema';
+import { attachments, channelMembers, messageMentions, messages, reactions, users, workspaceMembers } from '../db/schema';
 import { attachmentsForMessages, toAttachmentDto } from './attachments';
 import { avatarUrl } from './avatar';
 import { hub } from './hub';
@@ -118,6 +118,7 @@ export async function postMessage(input: {
   target: MessageTarget;
   author: { id: string; displayName: string };
   content: string;
+  attachmentIds?: string[];
   parentId?: string | null;
   /** Keep mentions and the `message.created` broadcast, but skip notifications and push. */
   notify?: boolean;
@@ -155,6 +156,10 @@ export async function postMessage(input: {
 
   if (mentioned.length) {
     await db.insert(messageMentions).values(mentioned.map((u) => ({ messageId: inserted.id, userId: u.id }))).onConflictDoNothing();
+  }
+
+  if (input.attachmentIds?.length) {
+    await db.update(attachments).set({ messageId: inserted.id }).where(inArray(attachments.id, input.attachmentIds));
   }
 
   if (target.kind === 'channel') {

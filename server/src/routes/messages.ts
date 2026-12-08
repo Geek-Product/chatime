@@ -56,12 +56,10 @@ export default async function messageRoutes(app: FastifyInstance) {
       target,
       author: me,
       content: body.content,
+      attachmentIds: body.attachmentIds,
       parentId: body.parentId,
     });
 
-    if (body.attachmentIds.length) {
-      await db.update(attachments).set({ messageId: inserted.id }).where(inArray(attachments.id, body.attachmentIds));
-    }
 
     const [message] = await serializeMessages([inserted.id], me.id);
     const parentReplyCount = body.parentId ? await replyCountOf(body.parentId) : undefined;

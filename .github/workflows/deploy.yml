@@ -15,8 +15,145 @@ permissions:
   packages: write
 
 jobs:
+  changes:
+    runs-on:
+      group: "server local"
+      labels: [self-hosted]
+    outputs:
+      database: ${{ steps.detect.outputs.database }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "database=true" >> "$GITHUB_OUTPUT"
+          elif git rev-parse --verify HEAD^ >/dev/null 2>&1 && git diff --quiet HEAD^ HEAD -- server/src/db/schema.ts server/drizzle; then
+            echo "database=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "database=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  migration-test:
+    needs: changes
+    if: needs.changes.outputs.database == 'true'
+    runs-on:
+      group: "server local"
+      labels: [self-hosted]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start disposable test database
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker rm -f chatime-migration-db >/dev/null 2>&1 || true
+          docker run -d --name chatime-migration-db \
+            -e POSTGRES_USER=postgres \
+            -e POSTGRES_PASSWORD=postgres \
+            -e POSTGRES_DB=team_chat_test \
+            -p 55432:5432 postgres:17
+          for i in $(seq 1 60); do
+            if docker exec chatime-migration-db psql -U postgres -d team_chat_test -Atc 'select 1' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs chatime-migration-db
+          exit 1
+      - name: Apply schema with Drizzle Kit
+        shell: bash
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:55432/team_chat_test
+        run: |
+          set -euo pipefail
+          npm ci
+          docker exec chatime-migration-db psql -U postgres -d team_chat_test -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA IF NOT EXISTS chatime'
+          (cd server && npx drizzle-kit push --force)
+      - name: Verify migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(docker exec chatime-migration-db psql -U postgres -d team_chat_test -Atc "select to_regclass('chatime.office_absences')")" = "chatime.office_absences"
+      - name: Remove disposable test database
+        if: always()
+        run: docker rm -f chatime-migration-db >/dev/null 2>&1 || true
+
+  tests:
+    runs-on:
+      group: "server local"
+      labels: [self-hosted]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Run tests with coverage
+        run: ./scripts/ci/test-coverage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonar-coverage
+          path: server/coverage/lcov.info
+          retention-days: 1
+
+  sonarqube:
+    needs: tests
+    continue-on-error: true
+    runs-on:
+      group: "server local"
+      labels: [self-hosted]
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: sonar-coverage
+          path: server/coverage
+
+      - name: Fetch SonarQube configuration from Infisical
+        shell: bash
+        env:
+          INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN }}
+          INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}
+          INFISICAL_URL: ${{ secrets.INFISICAL_URL }}
+          INFISICAL_ENV: ${{ secrets.INFISICAL_ENV }}
+          INFISICAL_PATH: ${{ secrets.INFISICAL_PATH }}
+        run: |
+          set -euo pipefail
+          umask 077
+          command -v infisical >/dev/null || { echo "::error::Infisical CLI is not installed on runner"; exit 1; }
+          test -n "$INFISICAL_URL"
+          test -n "$INFISICAL_PROJECT_ID"
+          export INFISICAL_DISABLE_UPDATE_CHECK=true
+          export INFISICAL_DOMAIN="${INFISICAL_URL%/}"
+          infisical export \
+            --projectId="$INFISICAL_PROJECT_ID" \
+            --env="$INFISICAL_ENV" \
+            --path="$INFISICAL_PATH" \
+            --format=dotenv-eval \
+            --output-file=.env.infisical
+          chmod 600 .env.infisical
+
+      - name: Run SonarQube scan
+        run: ./scripts/ci/sonarqube.sh
+
+      - name: Cleanup SonarQube secrets
+        if: always()
+        run: rm -f .env.infisical
+
   build-push:
-    runs-on: [self-hosted, linux, x64]
+    needs: [tests, sonarqube, migration-test]
+    if: |
+      always() &&
+      needs.tests.result == 'success' &&
+      (needs.sonarqube.result == 'success' || needs.sonarqube.result == 'failure') &&
+      (needs.migration-test.result == 'success' || needs.migration-test.result == 'skipped')
+    runs-on:
+      group: "server local"
+      labels: [self-hosted]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -36,12 +173,24 @@ jobs:
           tags: |
             ghcr.io/geek-product/chatime:main-${{ github.sha }}
             ghcr.io/geek-product/chatime:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=local,src=/opt/chatime/.buildx-cache
+          cache-to: type=local,dest=/opt/chatime/.buildx-cache-new,mode=max
+
+      - name: Rotate local Docker cache
+        if: success()
+        run: |
+          rm -rf /opt/chatime/.buildx-cache
+          mv /opt/chatime/.buildx-cache-new /opt/chatime/.buildx-cache
 
   deploy:
-    needs: build-push
-    runs-on: [self-hosted, linux, x64]
+    needs: [changes, build-push, migration-test]
+    if: |
+      always() &&
+      needs.build-push.result == 'success' &&
+      (needs.migration-test.result == 'success' || needs.migration-test.result == 'skipped')
+    runs-on:
+      group: "server local"
+      labels: [self-hosted]
     environment: prod
     steps:
       - uses: actions/checkout@v4
@@ -180,6 +329,7 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          DATABASE_CHANGED: ${{ needs.changes.outputs.database }}
         run: |
           set -euo pipefail
           KEY_FILE="$RUNNER_TEMP/chatime-deploy-key"
@@ -197,6 +347,12 @@ jobs:
           ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" \
             'mkdir -p /opt/chatime/deploy && cat > /opt/chatime/deploy/deploy.sh && chmod 700 /opt/chatime/deploy/deploy.sh' \
             < deploy/deploy.sh
+
+          if [ "$DATABASE_CHANGED" = "true" ]; then
+            echo "Sending database migrations..."
+            tar -czf - -C server drizzle | ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" \
+              'mkdir -p /opt/chatime/server && tar -xzf - -C /opt/chatime/server'
+          fi
 
           # .env.rendered: selalu dikirim (secrets selalu berubah)
           echo "Sending .env.rendered..."
@@ -224,6 +380,19 @@ jobs:
           echo "Deploying image: $CHATIME_IMAGE"
           printf '%s' "$GHCR_TOKEN" | ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" \
             "docker login ghcr.io -u '$GHCR_USERNAME' --password-stdin"
+
+          if [ "${{ needs.changes.outputs.database }}" = "true" ]; then
+            echo "Applying database migrations..."
+            ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" "CHATIME_IMAGE='$CHATIME_IMAGE' bash -s" <<'REMOTE_MIGRATION'
+          set -euo pipefail
+          set -a
+          . /opt/chatime/.env
+          set +a
+          docker pull postgres:17 >/dev/null
+          docker run --rm --network host postgres:17 psql "$CHATIME_DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA IF NOT EXISTS chatime'
+          docker run --rm --network host -e DATABASE_URL="$CHATIME_DATABASE_URL" "$CHATIME_IMAGE" sh -c 'cd /app/server && npx drizzle-kit push --force'
+          REMOTE_MIGRATION
+          fi
 
           # Eksekusi logika deploy yang sudah terpusat di deploy.sh (sangat singkat)
           ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" \
