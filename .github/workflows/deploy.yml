@@ -1,5 +1,5 @@
 
-name: Build & Deploy
+name: Deploy Prod
 
 on:
   push:
@@ -14,6 +14,10 @@ permissions:
   contents: read
   packages: write
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   changes:
     runs-on:
@@ -26,7 +30,6 @@ jobs:
         with:
           fetch-depth: 2
       - id: detect
-        shell: bash
         run: |
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
@@ -46,7 +49,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Start disposable test database
-        shell: bash
         run: |
           set -euo pipefail
           docker rm -f chatime-migration-db >/dev/null 2>&1 || true
@@ -64,7 +66,6 @@ jobs:
           docker logs chatime-migration-db
           exit 1
       - name: Apply schema with Drizzle Kit
-        shell: bash
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:55432/team_chat_test
         run: |
@@ -73,7 +74,6 @@ jobs:
           docker exec chatime-migration-db psql -U postgres -d team_chat_test -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA IF NOT EXISTS chatime'
           (cd server && npx drizzle-kit push --force)
       - name: Verify migration
-        shell: bash
         run: |
           set -euo pipefail
           test "$(docker exec chatime-migration-db psql -U postgres -d team_chat_test -Atc "select to_regclass('chatime.office_absences')")" = "chatime.office_absences"
@@ -114,28 +114,13 @@ jobs:
           path: server/coverage
 
       - name: Fetch SonarQube configuration from Infisical
-        shell: bash
         env:
           INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN }}
           INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}
           INFISICAL_URL: ${{ secrets.INFISICAL_URL }}
-          INFISICAL_ENV: ${{ secrets.INFISICAL_ENV }}
+          INFISICAL_ENV: production
           INFISICAL_PATH: ${{ secrets.INFISICAL_PATH }}
-        run: |
-          set -euo pipefail
-          umask 077
-          command -v infisical >/dev/null || { echo "::error::Infisical CLI is not installed on runner"; exit 1; }
-          test -n "$INFISICAL_URL"
-          test -n "$INFISICAL_PROJECT_ID"
-          export INFISICAL_DISABLE_UPDATE_CHECK=true
-          export INFISICAL_DOMAIN="${INFISICAL_URL%/}"
-          infisical export \
-            --projectId="$INFISICAL_PROJECT_ID" \
-            --env="$INFISICAL_ENV" \
-            --path="$INFISICAL_PATH" \
-            --format=dotenv-eval \
-            --output-file=.env.infisical
-          chmod 600 .env.infisical
+        run: ./scripts/ci/fetch-infisical.sh
 
       - name: Run SonarQube scan
         run: ./scripts/ci/sonarqube.sh
@@ -196,93 +181,20 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Fetch secrets from Infisical
-        shell: bash
         env:
           INFISICAL_TOKEN: ${{ secrets.INFISICAL_TOKEN }}
           INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}
           INFISICAL_URL: ${{ secrets.INFISICAL_URL }}
-          INFISICAL_ENV: ${{ secrets.INFISICAL_ENV }}
+          INFISICAL_ENV: production
           INFISICAL_PATH: ${{ secrets.INFISICAL_PATH }}
-        run: |
-          set -euo pipefail
-          umask 077
-
-          command -v infisical >/dev/null || {
-            echo "::error::Infisical CLI is not installed on runner"
-            exit 1
-          }
-
-          export INFISICAL_DISABLE_UPDATE_CHECK=true
-          test -n "$INFISICAL_URL" || {
-            echo "::error::Missing INFISICAL_URL"
-            exit 1
-          }
-          export INFISICAL_DOMAIN="${INFISICAL_URL%/}"
-
-          test -n "$INFISICAL_PROJECT_ID" || {
-            echo "::error::Missing INFISICAL_PROJECT_ID"
-            exit 1
-          }
-
-          infisical export \
-            --projectId="$INFISICAL_PROJECT_ID" \
-            --env="$INFISICAL_ENV" \
-            --path="$INFISICAL_PATH" \
-            --format=dotenv-eval \
-            --output-file=.env.infisical
-          chmod 600 .env.infisical
+        run: ./scripts/ci/fetch-infisical.sh
 
       - name: Render .env
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          # Infisical dotenv output is shell-compatible; values stay on runner only.
-          set -a
-          . ./.env.infisical
-          set +a
-
-          required=(APP_URL CHATIME_DATABASE_URL JWT_SECRET UPLOAD_MAX_MB CLIENT_ORIGIN)
-          for v in "${required[@]}"; do
-            if [ -z "${!v:-}" ]; then
-              echo "::error::Missing required Infisical secret: $v"
-              exit 1
-            fi
-          done
-
-          if [[ "$APP_URL" != https://* ]]; then
-            echo "::warning::APP_URL is not https:// - browsers only allow Web Push on secure origins"
-          fi
-
-          # Web Push is optional: forward the keys only when Infisical defines both.
-          if [ -n "${VAPID_PUBLIC_KEY:-}" ] && [ -n "${VAPID_PRIVATE_KEY:-}" ]; then
-            VAPID_SUBJECT="${VAPID_SUBJECT:-mailto:admin@example.com}"
-          else
-            VAPID_PUBLIC_KEY=""
-            VAPID_PRIVATE_KEY=""
-            VAPID_SUBJECT=""
-            echo "::warning::VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY missing from Infisical - Web Push will be disabled"
-          fi
-
-          printf '%s\n' \
-            "PORT=4001" \
-            "CHATIME_PORT=4001" \
-            "CLIENT_ORIGIN=$CLIENT_ORIGIN" \
-            "APP_URL=$APP_URL" \
-            "NODE_ENV=production" \
-            "CHATIME_DATABASE_URL=$CHATIME_DATABASE_URL" \
-            "UPLOAD_DIR=server/uploads" \
-            "UPLOAD_MAX_MB=$UPLOAD_MAX_MB" \
-            "JWT_SECRET=$JWT_SECRET" \
-            "ACCESS_TOKEN_TTL=15m" \
-            "REFRESH_TOKEN_TTL_DAYS=30" \
-            "VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY" \
-            "VAPID_PRIVATE_KEY=$VAPID_PRIVATE_KEY" \
-            "VAPID_SUBJECT=$VAPID_SUBJECT" > .env.rendered
-          chmod 600 .env.rendered
+        env:
+          NODE_ENV: production
+        run: ./scripts/ci/render-env.sh
 
       - name: Prepare SSH
-        shell: bash
         env:
           SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         run: |
@@ -301,7 +213,6 @@ jobs:
           fi
 
       - name: Test SSH connection
-        shell: bash
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -324,7 +235,6 @@ jobs:
             "whoami && mkdir -p /opt/chatime/deploy"
 
       - name: Transfer deployment config via SSH
-        shell: bash
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -362,7 +272,6 @@ jobs:
           echo "Configuration transfer completed."
 
       - name: Deploy via GHCR image pull over SSH
-        shell: bash
         env:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
