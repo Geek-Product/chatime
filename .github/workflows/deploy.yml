@@ -158,14 +158,16 @@ jobs:
           tags: |
             ghcr.io/geek-product/chatime:main-${{ github.sha }}
             ghcr.io/geek-product/chatime:latest
-          cache-from: type=local,src=/opt/chatime/.buildx-cache
-          cache-to: type=local,dest=/opt/chatime/.buildx-cache-new,mode=max
+          cache-from: type=local,src=.buildx-cache
+          cache-to: type=local,dest=.buildx-cache-new,mode=max
 
       - name: Rotate local Docker cache
         if: success()
         run: |
-          rm -rf /opt/chatime/.buildx-cache
-          mv /opt/chatime/.buildx-cache-new /opt/chatime/.buildx-cache
+          rm -rf .buildx-cache
+          if [ -d .buildx-cache-new ]; then
+            mv .buildx-cache-new .buildx-cache
+          fi
 
   deploy:
     needs: [changes, build-push, migration-test]
