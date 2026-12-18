@@ -12,7 +12,7 @@ test -s server/coverage/lcov.info || { echo "::error::Missing coverage report"; 
 docker run --rm --network host \
   -e SONAR_HOST_URL \
   -e SONAR_TOKEN \
-  -v "$PWD:/usr/src" \
+  -v "$PWD:/usr/src:ro,Z" \
   sonarsource/sonar-scanner-cli:latest \
   -Dsonar.projectKey=chatime \
   -Dsonar.projectName=Chatime \
