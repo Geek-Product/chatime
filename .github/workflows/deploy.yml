@@ -104,7 +104,7 @@ jobs:
     continue-on-error: true
     runs-on:
       group: "server local"
-      labels: [self-hosted]
+      labels: [fedora]
     environment: prod
     steps:
       - uses: actions/checkout@v4
@@ -177,7 +177,7 @@ jobs:
       (needs.migration-test.result == 'success' || needs.migration-test.result == 'skipped')
     runs-on:
       group: "server local"
-      labels: [self-hosted]
+      labels: [fedora]
     environment: prod
     steps:
       - uses: actions/checkout@v4
