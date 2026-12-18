@@ -220,6 +220,7 @@ export default async function workspaceRoutes(app: FastifyInstance) {
         name: channels.name,
         topic: channels.topic,
         isPrivate: channels.isPrivate,
+        createdBy: channels.createdBy,
         createdAt: channels.createdAt,
         lastReadAt: channelMembers.lastReadAt,
         isMember: sql<boolean>`${channelMembers.userId} is not null`,

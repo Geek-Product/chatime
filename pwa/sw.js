@@ -1,4 +1,4 @@
-/* Team Chat service worker: app-shell/offline caching plus Web Push. */
+/* Chat Time service worker: app-shell/offline caching plus Web Push. */
 const VERSION = 'v2';
 const SHELL_CACHE = `chatime-shell-${VERSION}`;
 const STATIC_CACHE = `chatime-static-${VERSION}`;
@@ -110,7 +110,7 @@ async function networkFirst(request, cacheName, { cacheKey, maxEntries = 0 } = {
     if (cached) return cached;
     if (request.mode === 'navigate') {
       return new Response(
-        '<!doctype html><meta charset="utf-8"><title>Offline</title><body style="font-family:system-ui;padding:2rem"><h1>You are offline</h1><p>Open Team Chat once while online to save it for offline use.</p>',
+        '<!doctype html><meta charset="utf-8"><title>Offline</title><body style="font-family:system-ui;padding:2rem"><h1>You are offline</h1><p>Open Chat Time once while online to save it for offline use.</p>',
         { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
       );
     }
@@ -144,7 +144,7 @@ self.addEventListener('push', (event) => {
   try {
     payload = event.data.json();
   } catch {
-    payload = { title: 'Team Chat', body: event.data.text() };
+    payload = { title: 'Chat Time', body: event.data.text() };
   }
   event.waitUntil((async () => {
     await updateAppBadge(payload.badge);
@@ -152,7 +152,7 @@ self.addEventListener('push', (event) => {
     // while a minimized, backgrounded or closed app still gets the system notification.
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (windows.some((client) => client.focused && client.visibilityState !== 'hidden')) return;
-    await self.registration.showNotification(payload.title ?? 'Team Chat', {
+    await self.registration.showNotification(payload.title ?? 'Chat Time', {
       body: payload.body ?? '',
       tag: payload.tag,
       // Without this, a second message in the same channel would replace the first silently.

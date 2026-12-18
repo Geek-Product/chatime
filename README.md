@@ -1,4 +1,4 @@
-# Team Chat
+# Chat Time
 
 A Slack-style team discussion app. Workspaces contain channels and 1:1 direct messages; messages
 support threads, reactions, mentions, attachments, and Markdown. Everything is delivered in realtime,
@@ -55,8 +55,9 @@ team-chat/
 │   ├── manifest.webmanifest
 │   ├── sw.js                 # app shell/offline cache + Web Push
 │   ├── install.ts            # beforeinstallprompt store used by the Install button
-│   ├── generate-icons.py     # regenerates the PNG icons (Pillow)
-│   └── icons/                # PNG/SVG app icons
+│   ├── generate-icons.py     # regenerates the Geekgarden PNG icons, favicon and login logo (Pillow)
+│   ├── geekgarden-logo.png   # source logo for the icon/favicon pipeline
+│   └── icons/                # Geekgarden PNG app icons (192/512, maskable, apple-touch, favicon-32)
 │
 ├── server/                   # Fastify API + WebSocket
 │   ├── env.ts                # Zod-validated process.env (loaded from ../.env)
@@ -93,13 +94,13 @@ team-chat/
 │
 └── web/                      # React single-page app
     ├── vite.config.ts        # dev server :5173, proxies /api → :4000, serves/copies pwa/
-    ├── public/               # gifs and stickers
+    ├── public/               # favicon.ico, geekgarden-logo.png, gifs and stickers
     └── src/
         ├── main.tsx          # providers: Query, Auth, Router, Theme, Profile
         ├── App.tsx           # routes: /login, /welcome, /w/:wsId/(c|d)/:id, /mentions, /calendar
         ├── pages/
         │   ├── ChatLayout.tsx       # main app shell
-        │   ├── LoginPage.tsx        # sign in / sign up
+        │   ├── LoginPage.tsx        # "Chat Time" sign in / sign up over an animated space scene with the Geekgarden logo (no demo credentials shown)
         │   ├── AccessPendingPage.tsx# waiting-for-approval screen
         │   ├── MentionsView.tsx
         │   └── CalendarView.tsx     # team out-of-office calendar
@@ -230,7 +231,7 @@ Errors are `{ "error": { "code": "…", "message": "…" } }`.
 
 ¹ Uses the refresh-token cookie instead of the `Authorization` header.
 ² Public, called by external platforms; authenticated by the secret in the URL. Managing webhooks
-requires an owner/admin role in the workspace.
+requires an owner/admin role in the workspace, or the channel's creator for their own channel.
 
 ### WebSocket
 
@@ -305,7 +306,7 @@ away people in the sidebar's Direct messages and Members lists (hover it for the
 
 ### Notifications
 
-- **In-app**: unread badges, bold channel names, tab title `(n) Team Chat`, mention toast, bell
+- **In-app**: unread badges, bold channel names, tab title `(n) Chat Time`, mention toast, bell
   dropdown, "Mentions & activity" view.
 - **Push**: click **Enable** in the notification banner (shown on desktop and mobile) or use
   Preferences → Push notifications to subscribe the device. New channel and DM messages push to
@@ -320,6 +321,13 @@ away people in the sidebar's Direct messages and Members lists (hover it for the
 
 ### PWA and offline
 
+- App branding is Geekgarden: the login page shows `/geekgarden-logo.png` (with the "Chat Time" /
+  "Geekgarden Team Coordination" heading), and the favicon, Apple touch icon, notification icon and
+  manifest icons are generated from `pwa/geekgarden-logo.png` by `python3 pwa/generate-icons.py`
+  (writes `pwa/icons/*`, `web/public/favicon.ico` and `web/public/geekgarden-logo.png`; requires
+  Pillow). The login background is an animated outer-space scene (`SpaceBackground.tsx`): drifting
+  starfield, twinkling stars, shooting stars, floating code glyphs, a perspective grid and nebula
+  glows, with motion disabled under `prefers-reduced-motion`.
 - Installable from Chrome/Edge (desktop and Android) through `pwa/manifest.webmanifest` and the service
   worker; the sidebar shows **Install app** once the browser offers the prompt. iOS uses Safari's
   *Share → Add to Home Screen*. Requires HTTPS (or `localhost`).
@@ -367,9 +375,11 @@ instances, use object storage (e.g. S3) or a shared `UPLOAD_DIR` volume.
 
 ### Incoming webhooks
 
-Point any external tool at a channel: **Edit → Webhooks** (workspace owners/admins) creates a secret
-URL. `POST` JSON (or `text/plain`) to it and it appears in the channel as a message authored by the
-webhook's name (e.g. "Metabase"), in realtime and counted toward unread badges.
+Point any external tool at a channel: **Edit → Webhooks** (workspace owners/admins, or the channel's
+creator) creates a secret URL. Plain members only see and manage webhooks on channels they created;
+other channels' webhooks stay admin-only. `POST` JSON (or `text/plain`) to it and it appears in the
+channel as a message authored by the webhook's name (e.g. "Metabase"), in realtime and counted
+toward unread badges.
 
 - **Payloads**: any JSON body. With a **template**, `{{path.to.field}}` is substituted from the body
   (array indexes like `{{rows.0.region}}` work). Without one, a `text`/`content` string is used

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import SpaceBackground from '../components/SpaceBackground';
 import { useAuth } from '../lib/auth-context';
 
 export default function LoginPage() {
@@ -29,15 +30,23 @@ export default function LoginPage() {
   const input = 'mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30';
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-accent-soft px-4 py-12">
-      <div className="w-full max-w-sm">
+    <div className="relative isolate flex min-h-full items-center justify-center overflow-hidden px-4 py-12">
+      <SpaceBackground />
+      <div className="relative w-full max-w-sm">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-yellow text-2xl text-accent shadow-lg">💬</div>
-          <h1 className="text-2xl font-bold tracking-tight">Team Chat</h1>
-          <p className="mt-1 text-sm text-zinc-600">Where your team gets work done.</p>
+          <div className="mx-auto mb-4 inline-flex items-center justify-center rounded-2xl bg-white px-4 py-3 shadow-[0_0_40px_rgba(80,180,255,0.35)] ring-1 ring-white/30">
+            <img src="/geekgarden-logo.png" alt="Geekgarden" className="h-16 w-auto select-none" draggable={false} />
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-white drop-shadow-[0_0_18px_rgba(80,180,255,0.4)]">Chat Time</h1>
+          <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.22em] text-sky-200/85">
+            Geekgarden Team Coordination
+          </p>
         </div>
 
-        <form onSubmit={submit} className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
+        <form
+          onSubmit={submit}
+          className="rounded-xl border border-white/20 bg-white/95 p-6 shadow-2xl shadow-sky-950/60 backdrop-blur-sm"
+        >
           <h2 className="mb-4 text-lg font-semibold">{mode === 'login' ? 'Sign in' : 'Create your account'}</h2>
 
           {mode === 'register' && (
@@ -124,10 +133,6 @@ export default function LoginPage() {
             </button>
           </p>
         </form>
-
-        <p className="mt-4 text-center text-xs text-zinc-500">
-          Demo: andi@example.com / budi@example.com · password123
-        </p>
       </div>
     </div>
   );

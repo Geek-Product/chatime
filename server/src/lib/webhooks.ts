@@ -2,10 +2,10 @@ import { randomBytes } from 'node:crypto';
 import { and, desc, eq, notInArray, sql } from 'drizzle-orm';
 import { env } from '../../env';
 import { db } from '../db/index';
-import { channelMembers, users, webhookDeliveries, webhooks, workspaceMembers } from '../db/schema';
-import { assertWorkspaceAdmin } from './access';
+import { channelMembers, channels, users, webhookDeliveries, webhooks, workspaceMembers } from '../db/schema';
+import { assertWorkspaceMember } from './access';
 import { AVATAR_COLORS } from './auth';
-import { notFound } from './errors';
+import { forbidden, notFound } from './errors';
 
 export const WEBHOOK_CONTENT_MAX = 8000;
 const DELIVERIES_KEPT = 200;
@@ -52,10 +52,29 @@ export function toWebhookDto(row: WebhookRow, secret?: string) {
   };
 }
 
-export async function assertWebhookAdmin(webhookId: string, userId: string) {
+/** Owners/admins manage every channel; a plain member only the channels they created. */
+export async function assertChannelWebhookManager(channelId: string, userId: string) {
+  const [channel] = await db.select().from(channels).where(eq(channels.id, channelId));
+  if (!channel) throw notFound('Channel not found');
+  const { role } = await assertWorkspaceMember(channel.workspaceId, userId);
+  if (role !== 'member') return channel;
+  if (channel.isPrivate) {
+    const [member] = await db
+      .select({ userId: channelMembers.userId })
+      .from(channelMembers)
+      .where(and(eq(channelMembers.channelId, channelId), eq(channelMembers.userId, userId)));
+    if (!member) throw forbidden('You are not a member of this private channel');
+  }
+  if (channel.createdBy !== userId) {
+    throw forbidden('Only workspace owners, admins, or the channel creator can manage webhooks');
+  }
+  return channel;
+}
+
+export async function assertWebhookManager(webhookId: string, userId: string) {
   const [row] = await db.select().from(webhooks).where(eq(webhooks.id, webhookId));
   if (!row) throw notFound('Webhook not found');
-  await assertWorkspaceAdmin(row.workspaceId, userId);
+  await assertChannelWebhookManager(row.channelId, userId);
   return row;
 }
 

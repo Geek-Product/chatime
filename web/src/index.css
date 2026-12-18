@@ -43,6 +43,84 @@ body {
   }
 }
 
+/* Login space scene */
+.space-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 600px;
+  background:
+    radial-gradient(1200px 700px at 15% 10%, rgba(20, 70, 140, 0.55), transparent 65%),
+    radial-gradient(900px 600px at 85% 85%, rgba(90, 42, 140, 0.4), transparent 65%),
+    linear-gradient(180deg, #030817 0%, #061127 55%, #040a1a 100%);
+}
+.space-nebula {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(38% 30% at 28% 32%, rgba(56, 132, 255, 0.22), transparent 70%),
+    radial-gradient(30% 26% at 72% 26%, rgba(245, 195, 36, 0.12), transparent 70%),
+    radial-gradient(34% 28% at 60% 72%, rgba(0, 220, 200, 0.12), transparent 70%),
+    radial-gradient(28% 24% at 18% 78%, rgba(168, 85, 247, 0.16), transparent 70%);
+  filter: blur(10px);
+  animation: space-nebula-drift 26s ease-in-out infinite alternate;
+}
+.space-stars {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.space-grid {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  top: 66%;
+  height: 80%;
+  background-image:
+    linear-gradient(rgba(90, 220, 255, 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90, 220, 255, 0.45) 1px, transparent 1px);
+  background-size: 76px 60px;
+  transform: rotateX(72deg);
+  transform-origin: top center;
+  animation: space-grid-scroll 2.2s linear infinite;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 10%, rgba(0, 0, 0, 0.75) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.9) 10%, rgba(0, 0, 0, 0.75) 55%, transparent 100%);
+  opacity: 0.75;
+}
+.space-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: screen;
+  opacity: 0.5;
+}
+.space-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(2, 6, 16, 0.72) 100%);
+}
+@keyframes space-nebula-drift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 2%, 0) scale(1.08); }
+}
+@keyframes space-grid-scroll {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 60px, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .space-nebula,
+  .space-grid {
+    animation: none;
+  }
+}
+
 /* Sidebar theme (customizable in Preferences) */
 .sidebar-root {
   background: var(--sb-bg, #0a1d3d);

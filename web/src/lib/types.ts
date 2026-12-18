@@ -30,6 +30,7 @@ export interface Channel {
   name: string;
   topic: string | null;
   isPrivate: boolean;
+  createdBy: string;
   memberCount: number;
   isMember: boolean;
   lastReadAt?: string | null;

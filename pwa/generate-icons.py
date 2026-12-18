@@ -1,77 +1,89 @@
-"""Regenerate the PNG app icons in pwa/icons (requires Pillow).
+"""Regenerate the Geekgarden app icons and login logo from pwa/geekgarden-logo.png (requires Pillow).
 
     python3 pwa/generate-icons.py
 """
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
-OUT = Path(__file__).parent / "icons"
+PWA = Path(__file__).parent
+ICONS = PWA / "icons"
+WEB_PUBLIC = PWA.parent / "web" / "public"
+SOURCE = PWA / "geekgarden-logo.png"
 SCALE = 4
-TOP = (10, 29, 61)
-BOTTOM = (22, 58, 107)
-WHITE = (255, 255, 255)
-NAVY = (10, 29, 61)
-YELLOW = (245, 195, 36)
+WHITE = (255, 255, 255, 255)
 
 
-def background(size: int) -> Image.Image:
-    img = Image.new("RGB", (size, size), TOP)
-    draw = ImageDraw.Draw(img)
-    for y in range(size):
-        t = y / (size - 1)
-        color = tuple(round(TOP[i] + (BOTTOM[i] - TOP[i]) * t) for i in range(3))
-        draw.line([(0, y), (size, y)], fill=color)
-    return img
+def alpha_bbox(im: Image.Image):
+    return im.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()
 
 
-def chat_bubble(size: int, scale: float) -> None:
-    draw = ImageDraw.Draw(_canvas)
-    bubble_w = size * scale
-    bubble_h = bubble_w * 0.72
-    left = (size - bubble_w) / 2
-    top = (size - bubble_h) / 2 - size * 0.02
-    radius = bubble_h * 0.28
-    draw.rounded_rectangle([left, top, left + bubble_w, top + bubble_h], radius=radius, fill=WHITE)
+def emblem_crop(source: Image.Image) -> Image.Image:
+    """Square crop around the emblem mark (the top band, above the wordmark)."""
+    w, h = source.size
+    alpha = source.getchannel("A")
+    data = alpha.load()
+    row_has = [any(data[x, y] > 20 for x in range(0, w, 3)) for y in range(h)]
+    bands = []
+    start = None
+    for y, has in enumerate(row_has):
+        if has and start is None:
+            start = y
+        elif not has and start is not None:
+            bands.append((start, y - 1))
+            start = None
+    if start is not None:
+        bands.append((start, h - 1))
 
-    tail = bubble_w * 0.11
-    tail_x = left + bubble_w * 0.18
-    tail_y = top + bubble_h - radius * 0.2
-    draw.polygon(
-        [(tail_x, tail_y), (tail_x + tail * 1.6, tail_y), (tail_x + tail * 0.4, tail_y + tail * 1.25)],
-        fill=WHITE,
+    y0, y1 = bands[0]
+    xs = [x for x in range(w) if any(data[x, y] > 20 for y in range(y0, y1 + 1, 3))]
+    x0, x1 = xs[0], xs[-1]
+    side = max(x1 - x0, y1 - y0) * 1.08
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    half = side / 2
+    crop = source.crop((round(cx - half), round(cy - half), round(cx + half), round(cy + half)))
+    return crop.resize((1024, 1024), Image.LANCZOS)
+
+
+def make_icon(emblem: Image.Image, size: int, scale: float, rounded: bool) -> Image.Image:
+    big = size * SCALE
+    canvas = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+    if rounded:
+        draw.rounded_rectangle([0, 0, big - 1, big - 1], radius=int(big * 0.22), fill=WHITE)
+    else:
+        draw.rectangle([0, 0, big, big], fill=WHITE)
+    target = int(big * scale)
+    mark = emblem.resize((target, target), Image.LANCZOS)
+    canvas.alpha_composite(mark, ((big - target) // 2, (big - target) // 2))
+    return canvas.resize((size, size), Image.LANCZOS)
+
+
+def main() -> None:
+    source = Image.open(SOURCE).convert("RGBA")
+    emblem = emblem_crop(source)
+    ICONS.mkdir(parents=True, exist_ok=True)
+    WEB_PUBLIC.mkdir(parents=True, exist_ok=True)
+
+    for size in (192, 512):
+        make_icon(emblem, size, 0.68, rounded=True).save(ICONS / f"icon-{size}.png")
+        # Maskable icons keep their content inside the 80% safe zone and fill the square.
+        make_icon(emblem, size, 0.56, rounded=False).save(ICONS / f"maskable-{size}.png")
+    make_icon(emblem, 180, 0.68, rounded=False).save(ICONS / "apple-touch-icon.png")
+    make_icon(emblem, 32, 0.72, rounded=True).save(ICONS / "favicon-32.png")
+    make_icon(emblem, 256, 0.72, rounded=True).save(
+        WEB_PUBLIC / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)]
     )
 
-    dot_r = bubble_h * 0.085
-    dot_y = top + bubble_h * 0.52
-    for i, color in enumerate((NAVY, NAVY, YELLOW)):
-        cx = left + bubble_w * (0.34 + i * 0.165)
-        draw.ellipse([cx - dot_r, dot_y - dot_r, cx + dot_r, dot_y + dot_r], fill=color)
+    bbox = alpha_bbox(source)
+    logo = ImageOps.expand(source.crop(bbox), border=24, fill=(0, 0, 0, 0))
+    max_width = 640
+    if logo.width > max_width:
+        logo = logo.resize((max_width, round(logo.height * max_width / logo.width)), Image.LANCZOS)
+    logo.save(WEB_PUBLIC / "geekgarden-logo.png", optimize=True)
 
+    print("wrote icons, favicon and web/public/geekgarden-logo.png")
 
-def build(size: int, maskable: bool) -> Image.Image:
-    global _canvas
-    big = size * SCALE
-    _canvas = background(big)
-    # Maskable icons keep their content inside the 80% safe zone.
-    chat_bubble(big, 0.44 if maskable else 0.56)
-    return _canvas.resize((size, size), Image.LANCZOS)
-
-
-def build_apple(size: int) -> Image.Image:
-    global _canvas
-    big = size * SCALE
-    _canvas = background(big)
-    chat_bubble(big, 0.58)
-    return _canvas.resize((size, size), Image.LANCZOS)
-
-
-_canvas: Image.Image
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
-    for size in (192, 512):
-        build(size, maskable=False).save(OUT / f"icon-{size}.png")
-        build(size, maskable=True).save(OUT / f"maskable-{size}.png")
-    build_apple(180).save(OUT / "apple-touch-icon.png")
-    print("wrote", ", ".join(sorted(p.name for p in OUT.glob("*.png"))))
+    main()

@@ -1,10 +1,10 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../db/index';
 import { channels, users, webhooks } from '../db/schema';
-import { assertWorkspaceAdmin } from '../lib/access';
+import { assertWorkspaceMember } from '../lib/access';
 import { authenticate, hashToken, newRefreshToken, requireUser } from '../lib/auth';
 import { HttpError, notFound } from '../lib/errors';
 import { hub } from '../lib/hub';
@@ -13,7 +13,8 @@ import { sendPushToUsers } from '../lib/push';
 import { unreadTotal } from '../lib/unread';
 import {
   announceRecipients,
-  assertWebhookAdmin,
+  assertChannelWebhookManager,
+  assertWebhookManager,
   createWebhookBot,
   isBlankContent,
   recordDelivery,
@@ -125,26 +126,36 @@ export async function webhookReceiverRoutes(app: FastifyInstance) {
   });
 }
 
-/** Admin management of a workspace's webhooks (owners and admins only). */
+/**
+ * Managed by workspace owners/admins, plus each channel's creator for their own channel.
+ * A plain member only sees webhooks on channels they created.
+ */
 export default async function webhookAdminRoutes(app: FastifyInstance) {
   app.addHook('preHandler', authenticate);
 
   app.get('/workspaces/:workspaceId/webhooks', async (req) => {
     const me = requireUser(req);
     const { workspaceId } = workspaceParams.parse(req.params);
-    await assertWorkspaceAdmin(workspaceId, me.id);
+    const member = await assertWorkspaceMember(workspaceId, me.id);
     const rows = await db
-      .select()
+      .select({ webhook: webhooks })
       .from(webhooks)
-      .where(eq(webhooks.workspaceId, workspaceId))
+      .innerJoin(channels, eq(channels.id, webhooks.channelId))
+      .where(member.role === 'member'
+        ? and(
+            eq(webhooks.workspaceId, workspaceId),
+            eq(channels.createdBy, me.id),
+            sql`(${channels.isPrivate} = false or exists (select 1 from channel_members cm where cm.channel_id = ${channels.id} and cm.user_id = ${me.id}))`,
+          )
+        : eq(webhooks.workspaceId, workspaceId))
       .orderBy(webhooks.createdAt);
-    return { webhooks: rows.map((r) => toWebhookDto(r)) };
+    return { webhooks: rows.map((r) => toWebhookDto(r.webhook)) };
   });
 
   app.post('/workspaces/:workspaceId/webhooks', async (req, reply) => {
     const me = requireUser(req);
     const { workspaceId } = workspaceParams.parse(req.params);
-    await assertWorkspaceAdmin(workspaceId, me.id);
+    await assertWorkspaceMember(workspaceId, me.id);
     const body = z.object({
       channelId: z.string().uuid(),
       name: z.string().trim().min(1).max(80),
@@ -157,6 +168,7 @@ export default async function webhookAdminRoutes(app: FastifyInstance) {
       .from(channels)
       .where(and(eq(channels.id, body.channelId), eq(channels.workspaceId, workspaceId)));
     if (!channel) throw notFound('Channel not found in this workspace');
+    await assertChannelWebhookManager(channel.id, me.id);
 
     const bot = await createWebhookBot(workspaceId, body.name);
     const token = newRefreshToken();
@@ -179,7 +191,7 @@ export default async function webhookAdminRoutes(app: FastifyInstance) {
   app.patch('/webhooks/:webhookId', async (req) => {
     const me = requireUser(req);
     const { webhookId } = webhookParams.parse(req.params);
-    const hook = await assertWebhookAdmin(webhookId, me.id);
+    const hook = await assertWebhookManager(webhookId, me.id);
     const body = z.object({
       name: z.string().trim().min(1).max(80).optional(),
       template: z.string().max(4000).nullable().optional(),
@@ -206,7 +218,7 @@ export default async function webhookAdminRoutes(app: FastifyInstance) {
   app.post('/webhooks/:webhookId/rotate', async (req) => {
     const me = requireUser(req);
     const { webhookId } = webhookParams.parse(req.params);
-    const hook = await assertWebhookAdmin(webhookId, me.id);
+    const hook = await assertWebhookManager(webhookId, me.id);
     const token = newRefreshToken();
     await db.update(webhooks).set({ tokenHash: hashToken(token) }).where(eq(webhooks.id, hook.id));
     return { webhook: toWebhookDto(hook, token) };
@@ -215,7 +227,7 @@ export default async function webhookAdminRoutes(app: FastifyInstance) {
   app.delete('/webhooks/:webhookId', async (req) => {
     const me = requireUser(req);
     const { webhookId } = webhookParams.parse(req.params);
-    const hook = await assertWebhookAdmin(webhookId, me.id);
+    const hook = await assertWebhookManager(webhookId, me.id);
     // The bot user and its messages stay so the channel history keeps rendering after removal.
     await db.delete(webhooks).where(eq(webhooks.id, hook.id));
     return { ok: true };

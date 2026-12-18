@@ -15,15 +15,15 @@ export function EditChannelModal({
   channel,
   members,
   meId,
-  isAdmin = false,
+  canManageWebhooks = false,
   onClose,
 }: {
   channel: Channel;
   /** Workspace members, offered for invitation. */
   members: Member[];
   meId: string;
-  /** Owners/admins also manage the channel's incoming webhooks. */
-  isAdmin?: boolean;
+  /** Owners/admins, or the channel's creator, also manage its incoming webhooks. */
+  canManageWebhooks?: boolean;
   onClose: () => void;
 }) {
   const qc = useQueryClient();
@@ -220,7 +220,7 @@ export function EditChannelModal({
           </ul>
         </div>
 
-        {isAdmin && <WebhooksSection channelId={channel.id} workspaceId={channel.workspaceId} />}
+        {canManageWebhooks && <WebhooksSection channelId={channel.id} workspaceId={channel.workspaceId} />}
 
         {error && <p className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{error}</p>}
 

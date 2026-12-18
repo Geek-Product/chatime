@@ -55,7 +55,7 @@ function SecretPanel({ url, onDone }: { url: string; onDone: () => void }) {
   );
 }
 
-/** Admin-only: create and manage incoming webhooks for one channel. */
+/** Create and manage incoming webhooks for one channel (owners/admins and the channel creator). */
 export function WebhooksSection({ channelId, workspaceId }: { channelId: string; workspaceId: string }) {
   const qc = useQueryClient();
   const [name, setName] = useState('');

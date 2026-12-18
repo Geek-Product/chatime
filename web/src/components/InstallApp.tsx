@@ -15,7 +15,7 @@ export function InstallAppButton() {
       type="button"
       onClick={() => {
         void promptInstall().then((outcome) => {
-          if (outcome === 'accepted') toast.success('Installing Team Chat');
+          if (outcome === 'accepted') toast.success('Installing Chat Time');
         });
       }}
       className="flex w-full items-center gap-2 border-t border-white/15 px-4 py-2 text-left text-sm text-white/70 hover:bg-white/10 hover:text-white"

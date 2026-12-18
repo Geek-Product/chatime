@@ -1,0 +1,1655 @@
+# Konversi dan Pengelompokan Kolom Berdasarkan Nama Tabel
+
+Dokumen ini berisi pemetaan konversi nama kolom yang dikelompokkan berdasarkan nama tabel asal (`nama_tabel.nama_kolom`).
+
+---
+
+## Tabel Asal: `absen`
+**Tabel Baru / Target:** `presences`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tanggal` | `date` | tanggal |
+| `kdptg` | `officer_code` | kode petugas |
+| `status` | `status` | hadir, sakit, cuti |
+| `nosk` | `letter_number` | no surat keterangan dokter |
+| `jns` | `type` | Tugas, Jatah pulang |
+| `kota` | `city` | tugas di kota |
+| `ket` | `permit_reason` | Keterangan kerja / ijin |
+| `ct` | `leave_type` | Resmi. tahunan |
+| `ketcuti` | `leave_reason` | Keterangan cuti |
+| `rs` | `hospital_name` | nama rumah sakit |
+| `dokter` | `docter` | nama dokter |
+| `idperwkl` | `branch_code` | kode cabang |
+| `create_date` | `created_date` | tanggal create |
+
+---
+
+## Tabel Asal: `alog`
+**Tabel Baru / Target:** `admin_logs`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tanggal` | `date` |  |
+| `jam` | `time` |  |
+| `username` | `username` |  |
+| `status` | `status` |  |
+| `ip` | `ip_address` |  |
+| `idperwkl` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `android_bon`
+**Tabel Baru / Target:** `android_sales_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `jam` | `time` | Waktu transaksi |
+| `noorder` | `order_id` | Nomor order |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdrkk` | `product_code` | Kode rokok |
+| `jumlah` | `total` | Jumlah barang atau nominal |
+| `acc` | `approved_status` | Status persetujuan |
+| `tglacc` | `approved_date` | Tanggal persetujuan |
+| `jamacc` | `approved_time` | Waktu persetujuan |
+| `mode` | `mode` | Mode transaksi |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `android_log`
+**Tabel Baru / Target:** `android_logs`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tanggal` | `date` | tanggal |
+| `jam` | `login_time` | jam login |
+| `loglagi` | `next_login` | login berikutnya |
+| `username` | `username` | username |
+| `password` | `password` | password |
+| `nmptg` | `officer_name` | nama petugas |
+| `idperwkl` | `branch_code` | kode cabang |
+| `driver` | `driver` | kode driver |
+| `nopol` | `vehicle_number` | no pol kendaraan |
+| `kdjlr` | `route_code` | kode jalur |
+| `kma` | `km_start` | km awal dashboard |
+| `kmz` | `km_end` | km akhir dashboard |
+| `apk` | `apk_version` | versi apk |
+
+---
+
+## Tabel Asal: `android_ses`
+**Tabel Baru / Target:** `android_sessions`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tanggal` | `date` | tanggal |
+| `logjam` | `login_time` | jam login |
+| `jam` | `logout_time` | jam logout terakhir |
+| `kdptg` | `officer_code` | kode petugas |
+| `nmptg` | `officer_name` | nama petugas |
+| `idperwkl` | `branch_code` | kode cabang |
+| `driver` | `driver` | kode driver |
+| `nopol` | `vehicle_number` | no pol kendaraan |
+| `kdjlr` | `route_code` | kode jalur |
+| `kma` | `km_start` | km awal dashboard |
+| `kmz` | `km_end` | km akhir dashboard |
+| `apk` | `apk_version` | versi apk |
+
+---
+
+## Tabel Asal: `android_user`
+**Tabel Baru / Target:** `android_users`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdptg` | `officer_code` | kode petugas |
+| `username` | `username` | username |
+| `password` | `password` | password |
+| `nmptg` | `officer_name` | nama petugas |
+| `btname` | `printer_name` | printer name |
+| `mac` | `printer_mac_address` | mac address printer |
+| `dotprint` | `printer_width` | lebar printer |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `apk`
+**Tabel Baru / Target:** `app_versions`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tanggal` | `date` | tanggal |
+| `versi` | `version` | versi apk |
+
+---
+
+## Tabel Asal: `balik`
+**Tabel Baru / Target:** `sales_returns`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `tglretur` | `retur_date` | Tanggal retur |
+| `kdrkk` | `product_code` | Kode rokok |
+| `kdptg` | `officer_code` | Kode petugas |
+| `noorder` | `order_id` | Nomor order |
+| `nodebet` | `debet_number` | nodebet |
+| `tdterima` | `received_number` | no tanda terima |
+| `tgtanda` | `received_date` | tgl tandaa terima |
+| `nilai` | `initial_value` | nilai awal |
+| `sisanilai` | `revised_value` | nilai revisi |
+| `selisih` | `deviation` | nilai awal - nilai revisi |
+| `nota` | `bill_number` | Nomor nota |
+| `hutang` | `nominal_debt` | Nilai hutang |
+| `bayar` | `nominal_paid` | Jumlah pembayaran |
+| `status` | `status` | Status transaksi |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `bandrol`
+**Tabel Baru / Target:** `cukai_prices`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tahun` | `year` | tahun cukai |
+| `kdrkk` | `product_code` | kode rokok |
+| `harga` | `price` | harga cukai |
+
+---
+
+## Tabel Asal: `bank`
+**Tabel Baru / Target:** `banks`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `bank.id` | `banks.id` |  |
+| `bank.kdbank` | `banks.bank_code` | kode bank |
+| `bank.nmbank` | `banks.bank_name` | nama bank |
+| `bank.alamat` | `banks.bank_address` | alamat bank |
+| `bank.no_telp` | `banks.bank_phone` | no telp bank |
+
+---
+
+## Tabel Asal: `beku`
+**Tabel Baru / Target:** `cust_debt_freezes`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `tgnota` | `bill_date` | Tanggal nota |
+| `nota` | `bill_number` | Nomor nota |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdjlr` | `route_code` | Kode jalur |
+| `kdplg` | `customer_code` | Kode pelanggan |
+| `kdrkk` | `product_code` | Kode rokok |
+| `piut` | `nominal_debt` | Nilai piutang |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `biaya`
+**Tabel Baru / Target:** `branch_costs`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `tgnota` | `bill_date` | Tanggal nota |
+| `kdrkk` | `product_code` | Kode rokok |
+| `periode` | `periode` | Periode |
+| `jumlah` | `total` | Jumlah barang atau nominal |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `bon`
+**Tabel Baru / Target:** `approved_sales_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `kunci` | `data_key` | Status kunci data |
+| `noorder` | `order_id` | Nomor order |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdrkk` | `product_code` | Kode rokok |
+| `jumlah` | `quantity` | Jumlah barang |
+| `harga` | `price` | Harga satuan |
+| `total` | `total` | Total nilai |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `bonsmt`
+**Tabel Baru / Target:** `temporary_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | id` | ID unik data |
+| `tanggal` | date` | Tanggal transaksi atau pencatatan |
+| `kdptg` | officer_code` | Kode petugas |
+| `nobon` | debt_id` | nomer bon |
+| `kdrkk` | product_code` | Kode rokok |
+| `jumlah` | total` | Jumlah barang atau nominal |
+| `keperluan` | note_needs` | keperluan |
+| `info` | information` | keterangan |
+| `ket` | debt_type` | jenis bon |
+| `sumber` | source` | di peroleh dari |
+| `periode` | periode` | Periode |
+| `ambil` | nominal_debt` | total jumlah bon |
+| `cabut` | release_debt` | pencabutan bon |
+| `saldo` | balance` | Saldo |
+| `branch_code` | branch_code` |  |
+
+---
+
+## Tabel Asal: `brand`
+**Tabel Baru / Target:** `brands`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `brand.id` | `brands.id` |  |
+| `brand.urut` | `brands.sequence` | urut brand |
+| `brand.kdper` | `brands.company_code` | kode perusahaan |
+| `brand.kdrkk` | `brands.brand_code` | kode rokok |
+| `brand.kdrokok` | `brands.product_code` | kode rokok |
+| `brand.nmrkk` | `brands.product_name` | nama rokok |
+| `brand.bal` | `brands.bal_unit` | satuan bal |
+| `brand.pres` | `brands.press_unit` | satuan pres |
+| `brand.pak` | `brands.pack_unit` | satuan pak |
+| `brand.batang` | `brands.pcs_unit` | satuan bungkus |
+| `brand.jnrkk` | `brands.type` | jenis rokok |
+
+---
+
+## Tabel Asal: `cabang`
+**Tabel Baru / Target:** `branches`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdunit` | `unit_code` | kode unit |
+| `idperwkl` | `branch_code` | kode cabang |
+| `perwakilan` | `branch_name` | nama cabang |
+| `urut` | `sequence` | urutan cabang |
+| `alamat` | `address` | alamat |
+| `kota` | `city` | kota |
+| `prop` | `province` | provinsi |
+| `manager` | `branch_manager` | kepala cabang |
+| `notelp` | `office_phone` | notelp kantor |
+| `nohp` | `manager_phone` | no kepala cabang |
+| `kodepos` | `postal_code` | kode pos |
+| `saldo` | `balance_permission` | izin saldo / tidak |
+| `lat` | `latitude` | lat kantor |
+| `lng` | `longitude` | lng kantor |
+
+---
+
+## Tabel Asal: `cabut`
+**Tabel Baru / Target:** `debt_cancellations`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdrkk` | `product_code` | Kode rokok |
+| `nobon` | `debt_id` | nomer bon |
+| `bayar` | `nominal_paid` | Jumlah pembayaran |
+| `ket` | `information` | Keterangan |
+| `jns` | `type` | Jenis |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `changestok`
+**Tabel Baru / Target:** `change_stocks`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `changestok.id` | `change_stocks.id` | ID unik data |
+| `changestok.tanggal` | `change_stocks.date` | Tanggal transaksi atau pencatatan |
+| `changestok.kdptg` | `change_stocks.officer_code` | Kode petugas |
+| `changestok.kdrkk` | `change_stocks.product_code` | Kode rokok |
+| `changestok.jumlah` | `change_stocks.quantity` | Jumlah barang atau nominal |
+| `changestok.harga` | `change_stocks.price` | Harga satuan |
+| `changestok.total` | `change_stocks.total` | Total nilai |
+| `changestok.ket` | `change_stocks.information` | Keterangan |
+| `changestok.branch_code` | `change_stocks.branch_code` |  |
+
+---
+
+## Tabel Asal: `cocok`
+**Tabel Baru / Target:** `debt_payments`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `cocok.id` | `debt_payments.id` | ID unik data |
+| `cocok.tanggal` | `debt_payments.date` | Tanggal transaksi atau pencatatan |
+| `cocok.nobon` | `debt_payments.debt_id` | nomer bon |
+| `cocok.nota` | `debt_payments.bill_number` | Nomor nota |
+| `cocok.kdrkk` | `debt_payments.product_code` | Kode rokok |
+| `cocok.kredit` | `debt_payments.credit` | nomor kredit |
+| `cocok.jns` | `debt_payments.type` | Jenis |
+| `cocok.kdptg` | `debt_payments.officer_code` | Kode petugas |
+| `cocok.ntgtran` | `debt_payments.trans_number` | no trans |
+| `cocok.kdbank` | `debt_payments.bank_code` | Kode bank |
+| `cocok.jmlkredit` | `debt_payments.nominal_credit` | jumlah uang |
+| `cocok.ketkred` | `debt_payments.credit_note` | keterangan |
+| `cocok.periode` | `debt_payments.periode` | Periode |
+| `cocok.titipke` | `debt_payments.count_paid` | titipan ke berapa |
+| `cocok.asal` | `debt_payments.nominal_paid` | nominal titip |
+| `cocok.acc` | `debt_payments.approved_status` | Status persetujuan |
+| `cocok.tglacc` | `debt_payments.approved_date` | Tanggal persetujuan |
+| `cocok.branch_code` | `debt_payments.branch_code` |  |
+
+---
+
+## Tabel Asal: `cocokpusat`
+**Tabel Baru / Target:** `central_debt_payments`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kunci` | `data_key` |  |
+| `tanggal` | `date` | tanggal |
+| `nota` | `bill_number` | nota |
+| `kdrkk` | `product_code` | kode rokok |
+| `kredit` | `credit_number` | nomer kredit |
+| `jns` | `payment_type` | jenis pembayaran |
+| `kdptg` | `officer_code` | kode petugas |
+| `ntgtran` | `invoice_number` | no tagihan |
+| `kdbank` | `bank_code` | kode bank |
+| `jmlkredit` | `nominal_credit` | jumlah nominal |
+| `ketkred` | `credit_note` | kode jenis pembayaran |
+| `periode` | `periode` | periode |
+| `titipke` | `count_paid` | titipan ke 1, 2, dst |
+| `asal` | `initial_debt` | hutang awal |
+| `acc` | `approved_status` | persetujuan |
+| `tglacc` | `approved_date` | tgl persetujuan |
+| `numerik` | `bill_number` | nomer nota |
+| `tglcetak` | `print_date` | tgl cetak |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `company`
+**Tabel Baru / Target:** `manufacturers`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdcom` | `company_code` | kode perusahaan |
+| `nmcom` | `company_abbreviation` | singkatan perusahaan |
+| `ket` | `company_name` | nama perusahaan |
+
+---
+
+## Tabel Asal: `cukai`
+**Tabel Baru / Target:** `excise_taxes`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tahun` | `year` | tahun |
+| `kdrkk` | `product_code` | kode rokok |
+| `hgcukai` | `excise_price` | harga di cukai |
+| `naikcukai` | `excise_increase` | kenaikan cukai |
+| `cukaibatang` | `excise_per_stick` | cukai per batang |
+| `naik` | `increase` | keniakan cukai |
+
+---
+
+## Tabel Asal: `djo`
+**Tabel Baru / Target:** `routes`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `djo.id` | `routes.id` | ID unik data |
+| `djo.kdjlr` | `routes.route_code` | Kode jalur |
+| `djo.kdjlr_lama` | `routes.old_route_code` | kdjlr lama |
+| `djo.jalur` | `routes.route_name` | nama jalur |
+| `djo.kota` | `routes.city` | Kota |
+| `djo.kecamatan` | `routes.district` | kecamatan |
+| `djo.idperwkl` | `routes.branch_code` | id cabang |
+| `djo.jenis` | `routes.route_type` | Jenis Jalur |
+| `djo.kdptg` | `routes.officer_code` | Kode petugas |
+| `djo.kdptg_asal` | `routes.origin_officer_code` | asal kode petugas |
+| `djo.tampung` | `routes.collect_status` | tampungan / tidak |
+| `djo.branch_code` | `routes.branch_code` |  |
+
+---
+
+## Tabel Asal: `gaji`
+**Tabel Baru / Target:** `salaries`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `gaji.id` | `salaries.id` |  |
+| `gaji.tanggal` | `salaries.date` | tanggal |
+| `gaji.periode` | `salaries.periode` | periode |
+| `gaji.kunci` | `salaries.data_key` |  |
+| `gaji.kdptg` | `salaries.officer_code` | kode petugas |
+| `gaji.jumlah` | `salaries.nominal` | nominal |
+| `gaji.idperwkl` | `salaries.branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `hgrokok`
+**Tabel Baru / Target:** `product_prices`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `jam` | `time` | jam |
+| `tanggal` | `date` | taggal |
+| `tglef` | `edited_date` | taggal edit |
+| `kdrkk` | `product_code` | kode rokok |
+| `hgagen` | `agent_price` | harga agen |
+| `hgdrb` | `drop_besar_price` | harga drop besar |
+| `hgdrk` | `drop_kecil_price` | harga drop kecil |
+| `hgkuf` | `canvas_price` | harga kanfas |
+| `hguser` | `user_price` | harga user |
+| `agennaik` | `agent_price_increase` | kenaikan harga agen |
+| `dbnaik` | `drop_besar_price_increase` | kenaikan harga drop besar |
+| `dknaik` | `drop_kecil_price_increase` | kenaikan harga drop kecil |
+| `kfnaik` | `kanvas_price_increase` | kenaikan harga kanfas |
+| `usnaik` | `user_price_increase` | kenaikan harga user |
+
+---
+
+## Tabel Asal: `hutang`
+**Tabel Baru / Target:** `branch_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `tgnota` | `bill_date` | Tanggal nota |
+| `kdrkk` | `product_code` | Kode rokok |
+| `jumlah` | `quantity` | Jumlah barang atau nominal |
+| `nota` | `bill_number` | Nomor nota |
+| `tgtempo` | `due_date` | Tanggal jatuh tempo |
+| `total` | `total` | Total nilai |
+| `saldo` | `balance` | Saldo |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `hutangpusat`
+**Tabel Baru / Target:** `central_branch_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kunci` | `data_key` |  |
+| `tanggal` | `date` | tanggal |
+| `tgnota` | `bill_date` | tanggal nota |
+| `kdrkk` | `product_code` | kode rokok |
+| `jumlah` | `quantity` | jumlah |
+| `nota` | `bill_number` | nota |
+| `tgtempo` | `due_date` | jatuh tempo |
+| `total` | `total` | total |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `insentif`
+**Tabel Baru / Target:** `incentives`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `insentif.id` | `incentives.id` |  |
+| `insentif.tanggal` | `incentives.date` | tanggal |
+| `insentif.periode` | `incentives.periode` | periode |
+| `insentif.kunci` | `incentives.data_key` |  |
+| `insentif.kdptg` | `incentives.officer_code` | kode petugas |
+| `insentif.jumlah` | `incentives.nominal` | jumlah |
+| `insentif.idperwkl` | `incentives.branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `jalurptg`
+**Tabel Baru / Target:** `officer_routes`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `jalurptg.id` | `officer_routes.id` | ID unik data |
+| `jalurptg.urut` | `officer_routes.sequence` | nomer urut jalur |
+| `jalurptg.kdptg` | `officer_routes.officer_code` | Kode petugas |
+| `jalurptg.kdjlr` | `officer_routes.route_code` | Kode jalur |
+| `jalurptg.kdptg_asal` | `officer_routes.origin_officer_code` | asal kode petugas |
+| `jalurptg.idperwkl` | `officer_routes.branch_code` | id cabang |
+| `jalurptg.mode` | `officer_routes.mode` | jalur utama / ganti jalur |
+| `jalurptg.branch_code` | `officer_routes.branch_code` |  |
+
+---
+
+## Tabel Asal: `jenispromo`
+**Tabel Baru / Target:** `promo_types`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `jenispromo.id` | `promo_types.id` |  |
+| `jenispromo.kdpromo` | `promo_types.promo_code` | kode promosi |
+| `jenispromo.promo` | `promo_types.promo_name` | nama promosi |
+
+---
+
+## Tabel Asal: `jual`
+**Tabel Baru / Target:** `sales_transactions`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `kunci` | `data_key` | Status kunci data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `jam` | `time` | Waktu transaksi |
+| `noorder` | `order_id` | Nomor order |
+| `kdkg` | `activity_code` | Kode kegiatan |
+| `nota` | `bill_number` | Nomor nota |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdjlr` | `route_code` | Kode jalur |
+| `kdplg` | `customer_code` | Kode pelanggan |
+| `tgtempo` | `due_date` | Tanggal jatuh tempo |
+| `kdrkk` | `product_code` | Kode rokok |
+| `cang` | `promo_exchange` | promosi tukar cangkang |
+| `jumlah` | `quantity` | Jumlah barang atau nominal |
+| `hgkirim` | `hpp_price` | hg pokok |
+| `hgjual` | `sell_price` | harga jual |
+| `total` | `total` | Total nilai |
+| `ket` | `information` | Keterangan |
+| `alebih` | `unit_profit` | laba satuan |
+| `tlebih` | `total_profit` | total laba |
+| `lat` | `latitude` | Latitude lokasi |
+| `lng` | `longitude` | Longitude lokasi |
+| `akurat` | `gps_accuracy` | Akurasi GPS |
+| `fake` | `fake_status` | Indikator lokasi palsu |
+| `provider` | `gps_provider` | Penyedia GPS |
+| `satelit` | `gps_satelite` | Jumlah satelit GPS |
+| `fakeApp` | `gps_fake_apps` | Indikator penggunaan aplikasi Fake GPS |
+| `acc` | `approved_status` | Status persetujuan |
+| `tglacc` | `approved_date` | Tanggal persetujuan |
+| `user` | `user` | android / admin |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `kas`
+**Tabel Baru / Target:** `balances`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `kas.id` | `balances.id` | ID unik data |
+| `kas.tanggal` | `balances.date` | Tanggal transaksi atau pencatatan |
+| `kas.kdrkk` | `balances.product_code` | Kode rokok |
+| `kas.jenis` | `balances.type` | uang / BG |
+| `kas.jumlah` | `balances.nominal` | Jumlah uang |
+| `kas.nmbank` | `balances.bank_name` | Nama bank |
+| `kas.kdbank` | `balances.bank_code` | Kode bank |
+| `kas.nobg` | `balances.bilyet_number` | Nomor bilyet giro |
+| `kas.jttempo` | `balances.due_date` | jt tempo bg |
+| `kas.jmcek` | `balances.bg_total` | jumlah BG |
+| `kas.ket` | `balances.information` | Keterangan |
+| `kas.cair` | `balances.paid_status` | cair / blm |
+| `kas.tglcair` | `balances.paid_date` | tgl cair BG |
+| `kas.saldo` | `balances.balance` | Saldo |
+| `kas.mode` | `balances.mode` | Mode transaksi |
+| `kas.branch_code` | `balances.branch_code` |  |
+
+---
+
+## Tabel Asal: `kaskecil`
+**Tabel Baru / Target:** `small_balances`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `kunci` | `data_key` | Status kunci data |
+| `trig` | `-` | tidak terpkai |
+| `tanggal` | `transaction_date` | Tanggal transaksi atau pencatatan |
+| `jam` | `transaction_time` | Waktu transaksi |
+| `nota` | `bill_number` | Nomor nota |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdkecil` | `activity_code` | kode kegiatan |
+| `kdsub` | `sub_activity_code` | kode sub kegiatan |
+| `dari` | `origin` | pembelian dari toko |
+| `almt` | `address` | alamat toko |
+| `ket` | `information` | Keterangan |
+| `banyak` | `nominal` | jumlah |
+| `jumlah` | `quantity` | Jumlah barang atau nominal |
+| `km` | `distance` | km spedometer |
+| `volume` | `volume` | liter bensin |
+| `acc` | `approved_status` | Status persetujuan |
+| `tglacc` | `approved_date` | Tanggal persetujuan |
+| `saldo` | `balance` | Saldo |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `kaskecilganti`
+**Tabel Baru / Target:** `small_changes`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `kunci` | `data_key` | Status kunci data |
+| `tgltrans` | `transfer_date` | tgl transfer |
+| `tanggal` | `transaction_date` | Tanggal sekarang |
+| `jam` | `transaction_time` | Waktu transaksi |
+| `kdptg` | `officer_code` | Kode petugas |
+| `ket` | `information` | Keterangan |
+| `jumlah` | `total` | Jumlah barang atau nominal |
+| `acc` | `approved_status` | Status persetujuan |
+| `tglacc` | `approved_date` | Tanggal persetujuan |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `katplgn`
+**Tabel Baru / Target:** `customer_categories`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kategori` | `category_code` | kode kategori |
+| `kdkg` | `activity_code` | kode kegiatan |
+| `nmkat` | `category_name` | nama kategori |
+
+---
+
+## Tabel Asal: `kecamatan`
+**Tabel Baru / Target:** `districts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `kecamatan.id` | `districts.id` |  |
+| `kecamatan.kota` | `districts.city` | kota |
+| `kecamatan.kec` | `districts.district` | kec |
+| `kecamatan.desa` | `districts.village` | desa |
+| `kecamatan.idperwkl` | `districts.branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `kecil`
+**Tabel Baru / Target:** `small_balance_activities`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdkecil` | `activity_code` | kode operasional |
+| `keterangan` | `activity_information` | keterangan operasional |
+
+---
+
+## Tabel Asal: `kecilsub`
+**Tabel Baru / Target:** `small_balance_sub_activities`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdkecil` | `activity_code` | kode operasion |
+| `kdsub` | `sub_activity_code` | kode sub operasional |
+| `keterangansub` | `sub_activity_information` | keterangan sub operasional |
+
+---
+
+## Tabel Asal: `kelebihan`
+**Tabel Baru / Target:** `branch_excess`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `bulan` | `month` | bulan |
+| `tahun` | `year` | tahun |
+| `kdrkk` | `product_code` | Kode rokok |
+| `jumlah` | `total` | Jumlah barang atau nominal |
+| `rekbln` | `month_recap` | jumlah rekap bulan |
+| `rekthn` | `year_recap` | jumlah rekap tahun |
+| `sisa` | `remain_recap` | sisa rekap |
+| `saldo` | `balance` | Saldo |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `kembali`
+**Tabel Baru / Target:** `return_stocks`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `noorder` | `order_id` | Nomor order |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdrkk` | `product_code` | Kode rokok |
+| `jumlah` | `quantity` | Jumlah barang atau nominal |
+| `harga` | `unit_price` | Harga satuan |
+| `total` | `total` | Total nilai |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `kendaraan`
+**Tabel Baru / Target:** `vehicles`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `merk` | `brand` | merk |
+| `tahun` | `manufacture_year` | tagun pembuatan |
+| `nopol` | `vehicle_number` | no polisi |
+| `kdptg` | `officer_code` | kode petugas |
+| `jenis` | `vehicle_type` | jenis kendaraan |
+| `idperwkl` | `branch_code` | kode cabang |
+| `status` | `status` | aktif / tidak |
+
+---
+
+## Tabel Asal: `kiriman`
+**Tabel Baru / Target:** `shipments`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `kiriman.id` | `shipments.id` |  |
+| `kiriman.tanggal` | `shipments.date` | tanggal |
+| `kiriman.tgnota` | `shipments.bill_date` | tgl nota |
+| `kiriman.nodo` | `shipments.do_number` | nomer DO |
+| `kiriman.nota` | `shipments.bill_number` | nota |
+| `kiriman.tgtempo` | `shipments.due_date` | jatuh tempo |
+| `kiriman.kdrkk` | `shipments.product_code` | kode rokok |
+| `kiriman.jumlah` | `shipments.quantity` | jumlah |
+| `kiriman.harga` | `shipments.unit_price` | harga |
+| `kiriman.total` | `shipments.total` | total |
+| `kiriman.idperwkl` | `shipments.branch_code` | kode cabang |
+| `kiriman.acc` | `shipments.approved_status` | persetujuan |
+| `kiriman.tglacc` | `shipments.approved_date` | tanggal persetujuan |
+
+---
+
+## Tabel Asal: `komitmen`
+**Tabel Baru / Target:** `sales_commits`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `jam` | `time` | Waktu transaksi |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdjlr` | `route_code` | Kode jalur |
+| `tga` | `period_date_1` | tgl periode 1 |
+| `tgb` | `period_date_2` | tgl periode 2 |
+| `tgc` | `period_date_3` | tgl periode 3 |
+| `jmplgna` | `customer_count_p1` | juml plgn periode 1 |
+| `jmplgnb` | `customer_count_p2` | juml plgn periode 2 |
+| `jmplgnc` | `customer_count_p3` | juml plgn periode 3 |
+| `sca` | `visit_customer_p1` | kunjungan periode 1 |
+| `scb` | `visit_customer_p2` | kunjungan periode 2 |
+| `scc` | `visit_customer_p3` | kunjungan periode 3 |
+| `eca` | `effective_call_p1` | efektif call periode 1 |
+| `ecb` | `effective_call_p2` | efektif call periode 2 |
+| `ecc` | `effective_call_p3` | efektif call periode 3 |
+| `ket` | `information` | Keterangan |
+| `kdrkk` | `product_code` | Kode rokok |
+| `jumlah` | `quantity` | Jumlah barang atau nominal |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `komitrokok`
+**Tabel Baru / Target:** `product_commits`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `komitrokok.id` | `product_commits.id` |  |
+| `komitrokok.kdrkk` | `product_commits.product_code` | kode rokok |
+| `komitrokok.idperwkl` | `product_commits.branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `kunjungan`
+**Tabel Baru / Target:** `sales_visits`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `kunci` | `data_key` | Status kunci data |
+| `tanggal` | `visit_date` | Tanggal transaksi atau pencatatan |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdjlr` | `route_code` | Kode jalur |
+| `kdplg` | `customer_code` | Kode pelanggan |
+| `lat` | `latitude` | Latitude lokasi |
+| `lng` | `longitude` | Longitude lokasi |
+| `akurat` | `gps_accuracy` | Akurasi GPS |
+| `fake` | `fake_status` | Indikator lokasi palsu |
+| `provider` | `gps_provider` | Penyedia GPS |
+| `satelit` | `gps_satelite` | Jumlah satelit GPS |
+| `fakeApp` | `gps_fake_apps` | Indikator penggunaan aplikasi Fake GPS |
+| `jam` | `time` | Waktu transaksi |
+| `jamupload` | `upload_time` | jam upload |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `langgan`
+**Tabel Baru / Target:** `customer_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `langgan.id` | `customer_debts.id` | ID unik data |
+| `langgan.kunci` | `customer_debts.data_key` | Status kunci data |
+| `langgan.tanggal` | `customer_debts.date` | Tanggal transaksi atau pencatatan |
+| `langgan.nota` | `customer_debts.bill_number` | Nomor nota |
+| `langgan.kdkg` | `customer_debts.activity_code` | Kode kegiatan |
+| `langgan.kdrkk` | `customer_debts.product_code` | Kode rokok |
+| `langgan.kdptg` | `customer_debts.officer_code` | Kode petugas |
+| `langgan.kdplg` | `customer_debts.customer_code` | Kode pelanggan |
+| `langgan.kdjlr` | `customer_debts.route_code` | Kode jalur |
+| `langgan.piut` | `customer_debts.debt_value` | Nilai piutang |
+| `langgan.tgnota` | `customer_debts.bill_date` | Tanggal nota |
+| `langgan.tgtempo` | `customer_debts.due_date` | Tanggal jatuh tempo |
+| `langgan.saldo` | `customer_debts.balance` | Saldo |
+| `langgan.mode` | `customer_debts.mode` | Mode transaksi |
+| `langgan.acc` | `customer_debts.approved_status` | Status persetujuan |
+| `langgan.tglacc` | `customer_debts.approved_date` | Tanggal persetujuan |
+| `langgan.accbon` | `customer_debts.approved_debt` | dipakai di API Android |
+| `langgan.user` | `customer_debts.platform` | dipakai di API Android |
+| `langgan.kmbon` | `customer_debts.back_debt` | dipakai di API Android |
+| `langgan.acckm` | `customer_debts.approved_back` | dipakai di API Android |
+| `langgan.branch_code` | `customer_debts.branch_code` |  |
+| `langgan.kdptgbon` | `customer_debts.bon_officer_code` | dipakai di API Android |
+
+---
+
+## Tabel Asal: `langgan_bon`
+**Tabel Baru / Target:** `sales_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `langgan_bon.id` | `sales_debts.id` | ID unik data |
+| `langgan_bon.tanggal` | `sales_debts.date` | Tanggal transaksi atau pencatatan |
+| `langgan_bon.jam` | `sales_debts.time` | Waktu transaksi |
+| `langgan_bon.nota` | `sales_debts.bill_number` | Nomor nota |
+| `langgan_bon.kdptg` | `sales_debts.officer_code` | Kode petugas |
+| `langgan_bon.acc` | `sales_debts.approved_status` | Status persetujuan |
+| `langgan_bon.jamacc` | `sales_debts.approved_time` | Waktu persetujuan |
+| `langgan_bon.mode` | `sales_debts.mode` | Mode transaksi |
+| `langgan_bon.branch_code` | `sales_debts.branch_code` |  |
+
+---
+
+## Tabel Asal: `langgan_kembali`
+**Tabel Baru / Target:** `return_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `langgan_kembali.id` | `return_debts.id` |  |
+| `langgan_kembali.tanggal` | `return_debts.date` |  |
+| `langgan_kembali.jam` | `return_debts.time` |  |
+| `langgan_kembali.nota` | `return_debts.bill_number` |  |
+| `langgan_kembali.kdptg` | `return_debts.officer_code` |  |
+| `langgan_kembali.acc` | `return_debts.approved_status` |  |
+| `langgan_kembali.jamacc` | `return_debts.approved_time` |  |
+| `langgan_kembali.mode` | `return_debts.mode` |  |
+| `langgan_kembali.branch_code` | `return_debts.branch_code` |  |
+
+---
+
+## Tabel Asal: `langgan_posisi`
+**Tabel Baru / Target:** `position_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `langgan_posisi.id` | `position_debts.id` |  |
+| `langgan_posisi.tanggal` | `position_debts.date` |  |
+| `langgan_posisi.nota` | `position_debts.bill_number` |  |
+| `langgan_posisi.kdptg` | `position_debts.officer_code` |  |
+| `langgan_posisi.mode` | `position_debts.mode` |  |
+| `langgan_posisi.branch_code` | `position_debts.branch_code` |  |
+
+---
+
+## Tabel Asal: `lockandroid`
+**Tabel Baru / Target:** `android_locks`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `lockandroid.id` | `android_locks.id` |  |
+| `lockandroid.tanggal` | `android_locks.date` | tanggal |
+| `lockandroid.idperwkl` | `android_locks.branch_code` | kode cabang |
+| `lockandroid.locked` | `android_locks.locked_status` | Y/T |
+| `lockandroid.nama` | `android_locks.officer_name` | nama petugas |
+| `lockandroid.jam` | `android_locks.time` | jam |
+
+---
+
+## Tabel Asal: `ongkos`
+**Tabel Baru / Target:** `recap_branch_costs`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `ongkos.id` | `recap_branch_costs.id` | ID unik data |
+| `ongkos.tanggal` | `recap_branch_costs.date` | Tanggal transaksi atau pencatatan |
+| `ongkos.kdrkk` | `recap_branch_costs.product_code` | Kode rokok |
+| `ongkos.jumlah` | `recap_branch_costs.total` | Jumlah barang atau nominal |
+| `ongkos.bia` | `recap_branch_costs.cost` | ongkos / Promo |
+| `ongkos.saldo` | `recap_branch_costs.balance` | Saldo |
+| `ongkos.branch_code` | `recap_branch_costs.branch_code` |  |
+
+---
+
+## Tabel Asal: `opmobil`
+**Tabel Baru / Target:** `vehicle_operations`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `opmobil.id` | `vehicle_operations.id` |  |
+| `opmobil.tanggal` | `vehicle_operations.date` | tanggal |
+| `opmobil.periode` | `vehicle_operations.periode` | periode |
+| `opmobil.nopol` | `vehicle_operations.plate_number` | no polisi |
+| `opmobil.kunci` | `vehicle_operations.data_key` |  |
+| `opmobil.kdptg` | `vehicle_operations.officer_code` | kode petugas |
+| `opmobil.jumlah` | `vehicle_operations.total` | jumlah |
+| `opmobil.idperwkl` | `vehicle_operations.branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `pemasukan`
+**Tabel Baru / Target:** `incomes`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `pemasukan.id` | `incomes.id` | ID unik data |
+| `pemasukan.kunci` | `incomes.data_key` | Status kunci data |
+| `pemasukan.tanggal` | `incomes.date` | Tanggal transaksi atau pencatatan |
+| `pemasukan.kdptg` | `incomes.officer_code` | Kode petugas |
+| `pemasukan.jumlah` | `incomes.total` | Jumlah barang atau nominal |
+| `pemasukan.ket` | `incomes.information` | Keterangan |
+| `pemasukan.kdrkk` | `incomes.product_code` | Kode rokok |
+| `pemasukan.jns` | `incomes.type` | Jenis |
+| `pemasukan.branch_code` | `incomes.branch_code` |  |
+
+---
+
+## Tabel Asal: `pembetulan_log`
+**Tabel Baru / Target:** `correction_logs`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `pembetulan_log.id` | `correction_logs.id` |  |
+| `pembetulan_log.tanggal` | `correction_logs.date` | tanggal |
+| `pembetulan_log.idperwkl` | `correction_logs.branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `petugas`
+**Tabel Baru / Target:** `officers`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `petugas.id` | `officers.id` |  |
+| `petugas.nik` | `officers.id_number` | no induk |
+| `petugas.kdptg` | `officers.officer_code` | kode petugas |
+| `petugas.kdptg_lama` | `officers.old_officer_code` | kode petugas lama |
+| `petugas.nmptg` | `officers.officer_name` | nama petugas |
+| `petugas.kdjab` | `officers.position_code` | kode jabatan |
+| `petugas.jabatan` | `officers.position_name` | nama jabatan |
+| `petugas.alamatptg` | `officers.address` | alamat |
+| `petugas.kota` | `officers.city` | kota |
+| `petugas.telpon` | `officers.phone` | no telpon |
+| `petugas.status` | `officers.status` | aktif / tidak |
+| `petugas.peg` | `officers.employee_status` | pegawai / tidak |
+| `petugas.tglstatus` | `officers.status_date` | tgl status |
+| `petugas.mutasike` | `officers.transfer_branch_code` | mutasi ke kode cabang |
+| `petugas.view` | `officers.position_order_code` | kode urut jabatan |
+| `petugas.idperwkl` | `officers.branch_code` | kode cabang |
+| `petugas.acc` | `officers.approved_status` | persetujuan |
+| `petugas.tglacc` | `officers.approved_date` | tgl persetujuan |
+| `petugas.kdptg_asal` | `officers.origin_officer_code` | kode petugas lama |
+
+---
+
+## Tabel Asal: `petugasdanru`
+**Tabel Baru / Target:** `officer_leaders`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `petugasdanru.id` | `officer_leaders.id` |  |
+| `petugasdanru.danru` | `officer_leaders.leader_officer_code` | kode petugas Leader |
+| `petugasdanru.kdptg` | `officer_leaders.officer_code` | kode petugas |
+| `petugasdanru.idperwkl` | `officer_leaders.branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `plgn`
+**Tabel Baru / Target:** `customers`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `plgn.id` | `customers.id` | ID unik data |
+| `plgn.tanggal` | `customers.date` | Tanggal transaksi atau pencatatan |
+| `plgn.kdplg` | `customers.customer_code` | Kode pelanggan |
+| `plgn.kdplg_lama` | `customers.old_customer_code` | kode pelanggan lama |
+| `plgn.kdsmt` | `customers.temporary_code` | kode smt dari android |
+| `plgn.nmplg` | `customers.customer_name` | Nama pelanggan |
+| `plgn.pemilik` | `customers.owner_name` | Nama pemilik |
+| `plgn.almplg` | `customers.customer_address` | Alamat pelanggan |
+| `plgn.kdjlr` | `customers.route_code` | Kode jalur |
+| `plgn.kdjlr_lama` | `customers.old_route_code` | kode jalur lama |
+| `plgn.kategori` | `customers.category` | kategori pelanggan |
+| `plgn.tglkategori` | `customers.category_date` | tanggal update kategori pelanggan |
+| `plgn.lat` | `customers.latitude` | Latitude lokasi |
+| `plgn.lng` | `customers.longitude` | Longitude lokasi |
+| `plgn.akurat` | `customers.gps_accuracy` | Akurasi GPS |
+| `plgn.kec` | `customers.district` | Kecamatan |
+| `plgn.desa` | `customers.village` | Desa |
+| `plgn.kota` | `customers.city` | Kota |
+| `plgn.almrmh` | `customers.owner_address` | alamt rumah pemilik |
+| `plgn.telepon` | `customers.customer_phone` | Nomor telepon |
+| `plgn.urut` | `customers.sequence` | urutan pelanggan |
+| `plgn.mode` | `customers.mode` | Mode transaksi |
+| `plgn.kulak` | `customers.buy_from` | belanja dari |
+| `plgn.almkulak` | `customers.buying_address` | alamat belanja |
+| `plgn.branch_code` | `customers.branch_code` |  |
+
+---
+
+## Tabel Asal: `plgnup`
+**Tabel Baru / Target:** `customer_histories`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `plgnup.id` | `customer_histories.id` | ID unik data |
+| `plgnup.tanggal` | `customer_histories.date` | Tanggal transaksi atau pencatatan |
+| `plgnup.kdjlr` | `customer_histories.route_code` | Kode jalur |
+| `plgnup.kdplg` | `customer_histories.customer_code` | Kode pelanggan |
+| `plgnup.kategori` | `customer_histories.category` | kategori pelanggan |
+| `plgnup.branch_code` | `customer_histories.branch_code` |  |
+
+---
+
+## Tabel Asal: `rekapongkos`
+**Tabel Baru / Target:** `operation_recaps`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `rekapongkos.id` | `operation_recaps.id` | ID unik data |
+| `rekapongkos.tanggal` | `operation_recaps.date` | Tanggal transaksi atau pencatatan |
+| `rekapongkos.periode` | `operation_recaps.period` | Periode |
+| `rekapongkos.kdrkk` | `operation_recaps.product_code` | Kode rokok |
+| `rekapongkos.bia` | `operation_recaps.cost` | jenis biaya |
+| `rekapongkos.jumlah` | `operation_recaps.total` | Jumlah barang atau nominal |
+| `rekapongkos.sisa` | `operation_recaps.balance` | sisa biaya |
+| `rekapongkos.branch_code` | `operation_recaps.branch_code` |  |
+
+---
+
+## Tabel Asal: `retur`
+**Tabel Baru / Target:** `customer_returns`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `retur.id` | `customer_returns.id` | ID unik data |
+| `retur.kunci` | `customer_returns.data_key` | Status kunci data |
+| `retur.tanggal` | `customer_returns.transaction_date` | Tanggal transaksi atau pencatatan |
+| `retur.kdplg` | `customer_returns.customer_code` | Kode pelanggan |
+| `retur.kdjlr` | `customer_returns.route_code` | Kode jalur |
+| `retur.kdrkk` | `customer_returns.product_code` | Kode rokok |
+| `retur.kredit` | `customer_returns.credit_number` | Nomor kredit |
+| `retur.jumlah` | `customer_returns.quantity` | Jumlah barang atau nominal |
+| `retur.harga` | `customer_returns.unit_price` | Harga satuan |
+| `retur.kdptg` | `customer_returns.officer_code` | Kode petugas |
+| `retur.ket` | `customer_returns.information` | Keterangan |
+| `retur.tothg` | `customer_returns.total_price` | total harga |
+| `retur.acc` | `customer_returns.approved_status` | Status persetujuan |
+| `retur.tglacc` | `customer_returns.approved_date` | Tanggal persetujuan |
+| `retur.user` | `customer_returns.user` | Pengguna yang melakukan transaksi |
+| `retur.branch_code` | `customer_returns.branch_code` |  |
+
+---
+
+## Tabel Asal: `rokok`
+**Tabel Baru / Target:** `products`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `rokok.id` | `products.id` |  |
+| `rokok.urut` | `products.sequence` | urutan rokok |
+| `rokok.kdcom` | `products.company_code` | kode perusahaan |
+| `rokok.kdrkk` | `products.product_code` | kode rokok |
+| `rokok.nmrkk` | `products.product_name` | nama rokok |
+| `rokok.singkatan` | `products.abbreviation` | singkatan |
+| `rokok.nota` | `products.product_bill_note` | nota rokok |
+| `rokok.bal` | `products.bal_unit` | satuan bal |
+| `rokok.pres` | `products.pres_unit` | satuan pres |
+| `rokok.pak` | `products.pack_unit` | satuan pak |
+| `rokok.batang` | `products.batang_unit` | satuan batang |
+| `rokok.jnrkk` | `products.product_type` | jenis rokok |
+| `rokok.hgagen` | `products.agent_price` | harga agen |
+| `rokok.hgdrb` | `products.drop_besar_price` | harga drop besar |
+| `rokok.hgdrk` | `products.drop_kecil_price` | harga drop kecil |
+| `rokok.hgkuf` | `products.kanvas_price` | harga kanfas |
+| `rokok.hguser` | `products.user_price` | harga user |
+| `rokok.produk` | `products.product_status` | produk st swi / non |
+
+---
+
+## Tabel Asal: `rusak`
+**Tabel Baru / Target:** `broken_stocks`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `rusak.id` | `broken_stocks.id` | ID unik data |
+| `rusak.tanggal` | `broken_stocks.transaction_date` | Tanggal transaksi atau pencatatan |
+| `rusak.noorder` | `broken_stocks.order_id` | Nomor order |
+| `rusak.kdptg` | `broken_stocks.officer_code` | Kode petugas |
+| `rusak.kdrkk` | `broken_stocks.product_code` | Kode rokok |
+| `rusak.jumlah` | `broken_stocks.quantity` | Jumlah barang atau nominal |
+| `rusak.harga` | `broken_stocks.unit_price` | Harga satuan |
+| `rusak.total` | `broken_stocks.total_price` | Total nilai |
+| `rusak.ket` | `broken_stocks.information` | Keterangan |
+| `rusak.tglcck` | `broken_stocks.check_date` | tanggal cocokan |
+| `rusak.tglganti` | `broken_stocks.change_date` | tgl ganti retur |
+| `rusak.nodebet` | `broken_stocks.debet_number` | nomor debet |
+| `rusak.nilai` | `broken_stocks.retur_total` | nilai retur |
+| `rusak.sisanilai` | `broken_stocks.balance` | sisa nilai retur |
+| `rusak.branch_code` | `broken_stocks.branch_code` |  |
+
+---
+
+## Tabel Asal: `sampah_jual`
+**Tabel Baru / Target:** `deleted_sales_transactions`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `sampah_jual.id` | `deleted_id` |  |
+| `sampah_jual.tanggal` | `deleted_date` | tanggal |
+| `sampah_jual.jam` | `deleted_time` | jam |
+| `sampah_jual.noorder` | `deleted_order_id` | no order |
+| `sampah_jual.kdkg` | `deleted_activity_code` | kode kegiatan |
+| `sampah_jual.nota` | `deleted_bill_number` | nota |
+| `sampah_jual.kdptg` | `deleted_officer_code` | kode petugas |
+| `sampah_jual.kdjlr` | `deleted_route_code` | kode jallur |
+| `sampah_jual.kdplg` | `deleted_customer_code` | kode pelanggan |
+| `sampah_jual.tgtempo` | `deleted_due_date` | jatuh tempo |
+| `sampah_jual.kdrkk` | `deleted_product_code` | kode rokok |
+| `sampah_jual.jumlah` | `deleted_quantity` | jumlah |
+| `sampah_jual.hgkirim` | `deleted_hpp_price` | harga pokok |
+| `sampah_jual.hgjual` | `deleted_sell_price` | harga jual |
+| `sampah_jual.total` | `deleted_total` | total |
+| `sampah_jual.alebih` | `deleted_unit_profit` | laba satuan |
+| `sampah_jual.tlebih` | `deleted_total_profit` | laba total |
+| `sampah_jual.lat` | `deleted_latitude` | latitude |
+| `sampah_jual.lng` | `deleted_longitude` | longitude |
+| `sampah_jual.akurat` | `deleted_gps_accuracy` | akurasi |
+| `sampah_jual.acc` | `deleted_approved_status` | persetujuan |
+| `sampah_jual.tglacc` | `deleted_approved_date` | tgl persetujuan |
+| `sampah_jual.user` | `deleted_user` | android / ADMIN |
+| `sampah_jual.idperwkl` | `deleted_branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `sampah_langgan`
+**Tabel Baru / Target:** `deleted_cust_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tanggal` | `date` | tanggal |
+| `nota` | `bill_number` | nota |
+| `kdkg` | `activity_code` | kode kegiatan |
+| `kdrkk` | `product_code` | kode rokok |
+| `kdptg` | `officer_code` | kode petugas |
+| `kdplg` | `customer_code` | kode pelanggan |
+| `kdjlr` | `route_code` | kode jalur |
+| `piut` | `debt_value` | piutang |
+| `tgnota` | `bill_date` | tgl nota |
+| `tgtempo` | `due_date` | jatuh tenpo |
+| `acc` | `approved_status` | persetujuan |
+| `tglacc` | `approved_date` | tgl persetujuan |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `sampah_saur`
+**Tabel Baru / Target:** `deleted_payment_cust_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tanggal` | `date` | tanggal |
+| `nota` | `bill_number` | nota |
+| `kdkg` | `activity_code` | kode kegiatan |
+| `kdplg` | `customer_code` | kode pelanggan |
+| `kdjlr` | `route_code` | kode jalur |
+| `saur` | `nominal_paid` | bayar |
+| `tgtempo` | `due_date` | jatug tempo |
+| `tgnota` | `bill_date` | tgl nota |
+| `piut` | `nominal_debt` | julah piutang |
+| `nobg` | `bilyet_number` | no BG |
+| `kdbank` | `bank_code` | kode bank |
+| `jumlah` | `bg_payment` | Jumlah BG |
+| `kdptg` | `officer_code` | kode petugas |
+| `kdrkk` | `product_code` | kode rokok |
+| `acc` | `approved_status` | persetujuan |
+| `tglacc` | `approved_date` | tgl persetujuan |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `saur`
+**Tabel Baru / Target:** `payment_customer_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `kunci` | `data_key` | Status kunci data |
+| `tanggal` | `transaction_date` | Tanggal transaksi atau pencatatan |
+| `nota` | `bill_number` | Nomor nota |
+| `kdkg` | `activity_code` | Kode kegiatan |
+| `kdplg` | `customer_code` | Kode pelanggan |
+| `kdjlr` | `route_code` | Kode jalur |
+| `saur` | `total_payment` | pembayaran pelanggan |
+| `ket` | `information` | Keterangan |
+| `tgtempo` | `due_date` | Tanggal jatuh tempo |
+| `tgnota` | `bill_date` | Tanggal nota |
+| `piut` | `total_debt` | Nilai piutang |
+| `nobg` | `bilyet_number` | Nomor bilyet giro |
+| `kdbank` | `bank_code` | Kode bank |
+| `jumlah` | `bg_payment` | Jumlah pembayaran BG |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdrkk` | `product_code` | Kode rokok |
+| `acc` | `approved_status` | Status persetujuan |
+| `tglacc` | `approved_date` | Tanggal persetujuan |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `saurbeku`
+**Tabel Baru / Target:** `frozen_debt_payments`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `kunci` | `data_key` | Status kunci data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `nota` | `bill_number` | Nomor nota |
+| `kdplg` | `customer_code` | Kode pelanggan |
+| `saur` | `nominal_paid` | pembayaran piutang pelanggan |
+| `tgnota` | `bill_date` | Tanggal nota |
+| `piut` | `nominal_debt` | Nilai piutang |
+| `sisa` | `balance` | sisa piutang |
+| `kdrkk` | `product_code` | Kode rokok |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `shutang`
+**Tabel Baru / Target:** `retur_debt_payments`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `ntgtran` | `retur_transaction_date` | tgl transaksi retur |
+| `kredit` | `credit_number` | Nomor kredit |
+| `nota` | `bill_number` | Nomor nota |
+| `kdrkk` | `product_code` | Kode rokok |
+| `asal` | `initial_debt` | nilai awal hutang |
+| `jumlah` | `nominal_paid` | Jumlah bayar hutang |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `sisa`
+**Tabel Baru / Target:** `remaining_stocks`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `kunci` | `data_key` | Status kunci data |
+| `kdptg` | `officer_code` | Kode petugas |
+| `noorder` | `order_id` | Nomor order |
+| `kdrkk` | `product_code` | Kode rokok |
+| `jumlah` | `total` | Jumlah barang atau nominal |
+| `harga` | `unit_price` | Harga satuan |
+| `total` | `total_price` | Total nilai |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `sistem`
+**Tabel Baru / Target:** `system_notifications`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `sistem.id` | `system_notifications.id` |  |
+| `sistem.ket` | `system_notifications.notification_information` | ket notifikasi |
+
+---
+
+## Tabel Asal: `smt`
+**Tabel Baru / Target:** `sum_temporary_debts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `nobon` | `debt_id` | no bon |
+| `kdrkk` | `product_code` | Kode rokok |
+| `kdptg` | `officer_code` | Kode petugas |
+| `sisa` | `remaining_debt` | jumlah sisa |
+| `ket` | `debt_type` | jenis bon |
+| `info` | `information` | keterangan |
+| `ambil` | `nominal_debt` | jumlah total bon |
+| `periode` | `periode` | Periode |
+| `saldo` | `balance` | Saldo |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `stock`
+**Tabel Baru / Target:** `stocks`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `ket` | `information` | Keterangan |
+| `kdrkk` | `product_code` | Kode rokok |
+| `jumlah` | `quantity` | Jumlah barang atau nominal |
+| `harga` | `unit_price` | Harga satuan |
+| `total` | `total` | Total nilai |
+| `saldo` | `balance` | Saldo |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `stoko`
+**Tabel Baru / Target:** `officer_stocks`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `kunci` | `data_key` | Status kunci data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `kdptg` | `officer_code` | Kode petugas |
+| `kdjlr` | `route_code` | Kode jalur |
+| `kdplg` | `customer_code` | Kode pelanggan |
+| `kdrkk` | `product_code` | Kode rokok |
+| `jumlah` | `quantity` | Jumlah barang atau nominal |
+| `lat` | `latitude` | Latitude lokasi |
+| `lng` | `longitude` | Longitude lokasi |
+| `akurat` | `gps_accuracy` | Akurasi GPS |
+| `jam` | `time` | Waktu transaksi |
+| `mode` | `mode` | Mode transaksi |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `tampil`
+**Tabel Baru / Target:** `product_displays`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdrkk` | `product_code` | kode rokok |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `tampilbonus`
+**Tabel Baru / Target:** `bonus_displays`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdptg` | `officer_code` | kode petugas |
+| `kdrkk` | `product_code` | kode rokok |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `tampilcangkang`
+**Tabel Baru / Target:** `cangkang_displays`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdptg` | `officer_code` | kode petugas |
+| `kdrkk` | `product_code` | kode rokok |
+| `harga` | `price` | harga |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `tampilharga`
+**Tabel Baru / Target:** `price_displays`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdptg` | `officer_code` | kode petugas |
+| `kdrkk` | `product_code` | kode rokok |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `tampilmoster`
+**Tabel Baru / Target:** `moster_displays`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdptg` | `officer_code` | kode petugas |
+| `kdrkk` | `product_code` | kode rokok |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `tampilretur`
+**Tabel Baru / Target:** `return_displays`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdrkk` | `product_code` | kode rokok |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `tampilsample`
+**Tabel Baru / Target:** `display_samples`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `kdptg` | `officer_code` | kode petugas |
+| `kdrkk` | `product_code` | kode rokokk |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `target`
+**Tabel Baru / Target:** `target_sales`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `kdptg` | `officer_code` | Kode petugas |
+| `periode` | `periode` | Periode |
+| `kdrkk` | `product_code` | Kode rokok |
+| `DB` | `target_db` | jumlah target Drop Besar |
+| `KF` | `target_kf` | jumlah target Kanvas |
+| `DK` | `target_dk` | jumlah target drop Kecil |
+| `jumlahdb` | `nominal_db` | jumlah nominal DB |
+| `jumlahdk` | `nominal_dk` | jumlah nominal DK |
+| `jumlahkf` | `nominal_kf` | jumlah nominal KF |
+| `totj` | `total_target` | total jumlah |
+| `jumlah` | `total` | Jumlah barang atau nominal |
+| `valdb` | `value_db` | nilai db |
+| `valdk` | `value_dk` | nilai dk |
+| `valkf` | `value_kf` | nilai kf |
+| `yval` | `target_value` | jumlah value |
+| `xval` | `total_value` | nilai value |
+| `persen` | `percentage` | prosentase |
+| `col` | `collection` | collection |
+| `SC` | `sales_call` | sales call |
+| `persensc` | `sales_call_percentage` | persen sales call |
+| `EC` | `effective_call` | evectif call |
+| `persend` | `distribution_percentage` | persen distribusi |
+| `distr` | `distribution` | distribusi |
+| `persendec` | `effective_call_percentage` | persen efectif call |
+| `pdec` | `distribution_ec_percentage` | persen ec |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `target_hari`
+**Tabel Baru / Target:** `daily_target_sales`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `kdptg` | `officer_code` | Kode petugas |
+| `danru` | `leader_officer_code` | kdptg TL |
+| `kp` | `spv_officer_code` | kdptg KP |
+| `periode` | `periode` | Periode |
+| `hari` | `day_name` | nama hari |
+| `jming` | `weekly_total` | jumlah per minggu |
+| `sc` | `sales_call` | sales call |
+| `minggu` | `week_total` | jumlah minggu |
+| `ec` | `effective_call` | efectiv call |
+| `jec` | `effective_call_total` | jumlah ec |
+| `tec` | `effective_call_target` | target ec |
+| `total` | `total` | Total nilai |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `terima`
+**Tabel Baru / Target:** `goods_receipts`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | ID unik data |
+| `tanggal` | `date` | Tanggal transaksi atau pencatatan |
+| `tgnota` | `bill_date` | Tanggal nota |
+| `nota` | `bill_number` | Nomor nota |
+| `tgtempo` | `due_date` | Tanggal jatuh tempo |
+| `kdrkk` | `product_code` | Kode rokok |
+| `jumlah` | `quantity` | Jumlah barang atau nominal |
+| `harga` | `unit_price` | Harga satuan |
+| `total` | `total` | Total nilai |
+| `branch_code` | `branch_code` |  |
+
+---
+
+## Tabel Asal: `transferbiaya`
+**Tabel Baru / Target:** `cost_transfers`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tanggal` | `transfer_date` | tgl transfer |
+| `periode` | `periode` | periode |
+| `sisaperiode` | `previous_periode` | periode sebelumnya |
+| `sisa` | `remaining` | nominal sisa |
+| `jumlah` | `total_transfer` | nominal tranfer |
+| `anggaran` | `budget` | jumlah anggaran |
+| `idperwkl` | `branch_code` | kode cabang |
+| `acc` | `approved_status` | persetujuan |
+| `tglacc` | `approved_date` | tgl persetujuan |
+
+---
+
+## Tabel Asal: `tukarcangkang`
+**Tabel Baru / Target:** `shell_exchanges`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` | dipakai di API Android |
+| `kdptg` | `officer_code` | dipakai di API Android |
+| `kdrkk` | `product_code` | dipakai di API Android |
+| `cangkang` | `shell_quantity` | dipakai di API Android |
+| `jumlah` | `cigarette_quantity` | dipakai di API Android |
+| `idperwkl` | `branch_code` | dipakai di API Android |
+
+---
+
+## Tabel Asal: `unit`
+**Tabel Baru / Target:** `units`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `unit.id` | `units.id` |  |
+| `unit.kdunit` | `units.unit_code` | kode unit |
+| `unit.nmunit` | `units.unit_name` | nama unit |
+| `unit.nmptg` | `units.officer_name` | nama petugas / kepala unit |
+
+---
+
+## Tabel Asal: `upload`
+**Tabel Baru / Target:** `uploads`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `upload.id` | `uploads.id` |  |
+| `upload.tanggal` | `uploads.date` | tanggal upload |
+| `upload.mode` | `uploads.category` | kategori yang di upload |
+| `upload.jumlah` | `uploads.total` | jumlah user upload |
+| `upload.idperwkl` | `uploads.branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `user`
+**Tabel Baru / Target:** `users`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `username` | `username` | username |
+| `password` | `password` | password |
+| `status` | `status` | aktif / tidak |
+| `nama` | `name` | nama user |
+| `jabatan` | `position` | jabatan user |
+| `kdptg` | `officer_code` | kode petugas |
+| `idperwkl` | `branch_code` | kode cabang |
+
+---
+
+## Tabel Asal: `user_error`
+**Tabel Baru / Target:** `login_logs`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `id` | `id` |  |
+| `tanggal` | `login_date` | tgl login |
+| `jam` | `login_time` | jam login |
+| `user` | `username` | user login |
+| `pass` | `password` | password login |
+
+---
+
+## Tabel Asal: `wilayah`
+**Tabel Baru / Target:** `regions`
+
+| Kolom Lama | Kolom Baru | Deskripsi / Keterangan |
+| :--- | :--- | :--- |
+| `wilayah.kode` | `regions.code` | kode wilayah |
+| `wilayah.nama` | `regions.name` | nama wilayah |
+
+---

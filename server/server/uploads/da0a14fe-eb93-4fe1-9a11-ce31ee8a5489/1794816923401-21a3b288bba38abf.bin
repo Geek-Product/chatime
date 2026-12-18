@@ -1,0 +1,600 @@
+// API SCRAPER & DATA INTELLIGENCE PLATFORM
+// DBML export for dbdiagram.io
+// Based on PostgreSQL schema v1.0
+// Note: PostgreSQL schemas are represented using DBML `schema` properties.
+
+Project api_scraper_platform {
+  database_type: 'PostgreSQL'
+  Note: 'Initial database design for News, Keyword, Trend, Social Media scraping and API management.'
+}
+
+// ============================================================
+// CORE
+// ============================================================
+
+Table core.sources {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(150) [not null]
+  code varchar(50) [not null, unique]
+  source_type varchar(30) [not null]
+  platform varchar(50)
+  base_url text
+  status varchar(20) [not null, default: 'active']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `status IN ('active', 'inactive', 'maintenance')` [name: 'chk_sources_status']
+  }
+}
+
+Table core.source_configs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  source_id uuid [not null]
+  config_key varchar(100) [not null]
+  config_value jsonb [not null, default: `'{}'::jsonb`]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (source_id, config_key) [unique, name: 'uq_source_config']
+  }
+}
+
+Table core.categories {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(150) [not null]
+  slug varchar(180) [unique]
+  parent_id uuid
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table core.tags {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(150) [not null, unique]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table core.api_keys {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(150) [not null]
+  key_hash varchar(255) [not null, unique]
+  permissions jsonb [not null, default: `'[]'::jsonb`]
+  rate_limit int [not null, default: 100]
+  is_active boolean [not null, default: true]
+  expires_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `rate_limit > 0` [name: 'chk_api_keys_rate_limit']
+  }
+}
+
+Table core.api_request_logs {
+  id bigint [pk, increment]
+  api_key_id uuid
+  endpoint text
+  http_method varchar(10)
+  status_code int
+  response_time_ms int
+  request_metadata jsonb [not null, default: `'{}'::jsonb`]
+  created_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `response_time_ms IS NULL OR response_time_ms >= 0` [name: 'chk_api_response_time']
+  }
+
+  indexes {
+    created_at [name: 'idx_api_request_logs_created']
+    (api_key_id, created_at) [name: 'idx_api_request_logs_key_created']
+  }
+}
+
+// ============================================================
+// SCRAPER
+// ============================================================
+
+Table scraper.jobs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  source_id uuid [not null]
+  job_type varchar(50) [not null]
+  job_name varchar(150)
+  parameters jsonb [not null, default: `'{}'::jsonb`]
+  status varchar(20) [not null, default: 'pending']
+  priority smallint [not null, default: 5]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `status IN ('pending', 'queued', 'running', 'completed', 'failed', 'cancelled')` [name: 'chk_scraper_jobs_status']
+    `priority BETWEEN 1 AND 10` [name: 'chk_scraper_jobs_priority']
+  }
+
+  indexes {
+    (status, priority, created_at) [name: 'idx_jobs_status_priority']
+    (source_id, created_at) [name: 'idx_jobs_source_created']
+  }
+}
+
+Table scraper.job_executions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  job_id uuid [not null]
+  status varchar(20) [not null, default: 'running']
+  attempt_number int [not null, default: 1]
+  items_found bigint [not null, default: 0]
+  items_processed bigint [not null, default: 0]
+  items_failed bigint [not null, default: 0]
+  error_message text
+  started_at timestamptz [not null, default: `now()`]
+  finished_at timestamptz
+
+  checks {
+    `status IN ('running', 'completed', 'failed', 'cancelled')` [name: 'chk_execution_status']
+    `attempt_number > 0` [name: 'chk_execution_attempt']
+    `items_found >= 0 AND items_processed >= 0 AND items_failed >= 0` [name: 'chk_execution_counts']
+  }
+
+  indexes {
+    (job_id, started_at) [name: 'idx_execution_job_started']
+    (status, started_at) [name: 'idx_execution_status_started']
+  }
+}
+
+Table scraper.job_logs {
+  id bigint [pk, increment]
+  execution_id uuid [not null]
+  log_level varchar(20) [not null, default: 'INFO']
+  message text
+  metadata jsonb [not null, default: `'{}'::jsonb`]
+  created_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `log_level IN ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')` [name: 'chk_job_log_level']
+  }
+
+  indexes {
+    (execution_id, created_at) [name: 'idx_job_logs_execution_created']
+  }
+}
+
+Table scraper.job_schedules {
+  id uuid [pk, default: `gen_random_uuid()`]
+  job_id uuid [not null]
+  cron_expression varchar(100) [not null]
+  timezone varchar(64) [not null, default: 'UTC']
+  is_active boolean [not null, default: true]
+  next_run_at timestamptz
+  last_run_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table scraper.raw_data {
+  id uuid [pk, default: `gen_random_uuid()`]
+  execution_id uuid [not null]
+  source_id uuid [not null]
+  external_id varchar(255)
+  data_type varchar(30) [not null]
+  payload jsonb [not null]
+  payload_hash varchar(64)
+  collected_at timestamptz [not null, default: `now()`]
+  processed_at timestamptz
+  processing_status varchar(20) [not null, default: 'pending']
+
+  checks {
+    `processing_status IN ('pending', 'processing', 'processed', 'failed', 'ignored')` [name: 'chk_raw_processing_status']
+  }
+
+  indexes {
+    execution_id [name: 'idx_raw_execution']
+    (source_id, collected_at) [name: 'idx_raw_source_collected']
+    (processing_status, collected_at) [name: 'idx_raw_processing_status']
+  }
+}
+
+Table scraper.processing_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  raw_data_id uuid
+  processing_type varchar(50) [not null]
+  status varchar(20) [not null]
+  error_message text
+  metadata jsonb [not null, default: `'{}'::jsonb`]
+  processed_at timestamptz [not null, default: `now()`]
+
+  checks {
+    `status IN ('pending', 'processing', 'completed', 'failed', 'skipped')` [name: 'chk_processing_log_status']
+  }
+
+  indexes {
+    (raw_data_id, processed_at) [name: 'idx_processing_logs_raw']
+  }
+}
+
+Table scraper.scraper_checkpoints {
+  id uuid [pk, default: `gen_random_uuid()`]
+  job_id uuid [not null]
+  checkpoint_key varchar(255) [not null]
+  checkpoint_value jsonb [not null]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (job_id, checkpoint_key) [unique, name: 'uq_scraper_checkpoint']
+  }
+}
+
+// ============================================================
+// NEWS
+// ============================================================
+
+Table news.articles {
+  id uuid [pk, default: `gen_random_uuid()`]
+  source_id uuid [not null]
+  external_id varchar(255)
+  raw_data_id uuid
+  title text [not null]
+  slug text
+  url text [not null]
+  author varchar(255)
+  summary text
+  image_url text
+  language varchar(10)
+  content_hash varchar(64)
+  published_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (source_id, external_id) [unique, name: 'uq_news_source_external']
+    published_at [name: 'idx_news_published']
+    (source_id, published_at) [name: 'idx_news_source_published']
+    content_hash [name: 'idx_news_content_hash']
+  }
+}
+
+Table news.article_contents {
+  article_id uuid [pk]
+  content text
+  content_html text
+  extracted_at timestamptz [not null, default: `now()`]
+}
+
+Table news.article_categories {
+  article_id uuid [not null]
+  category_id uuid [not null]
+
+  indexes {
+    (article_id, category_id) [pk]
+    (category_id, article_id) [name: 'idx_news_categories_category']
+  }
+}
+
+Table news.article_tags {
+  article_id uuid [not null]
+  tag_id uuid [not null]
+
+  indexes {
+    (article_id, tag_id) [pk]
+    (tag_id, article_id) [name: 'idx_news_tags_tag']
+  }
+}
+
+// ============================================================
+// KEYWORD
+// ============================================================
+
+Table keyword.keywords {
+  id uuid [pk, default: `gen_random_uuid()`]
+  keyword varchar(500) [not null]
+  normalized_keyword varchar(500) [not null]
+  language varchar(10) [not null, default: 'und']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (normalized_keyword, language) [unique, name: 'uq_keyword_normalized_language']
+    normalized_keyword [name: 'idx_keyword_normalized']
+  }
+}
+
+Table keyword.keyword_relations {
+  keyword_id uuid [not null]
+  related_keyword_id uuid [not null]
+  relation_type varchar(50) [not null, default: 'related']
+  relevance_score numeric(10,4)
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (keyword_id, related_keyword_id) [pk]
+    related_keyword_id [name: 'idx_keyword_relations_related']
+  }
+
+  checks {
+    `keyword_id <> related_keyword_id` [name: 'chk_keyword_relation_not_self']
+  }
+}
+
+Table keyword.keyword_sources {
+  id uuid [pk, default: `gen_random_uuid()`]
+  keyword_id uuid [not null]
+  source_id uuid [not null]
+  external_id varchar(255)
+  source_metadata jsonb [not null, default: `'{}'::jsonb`]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (keyword_id, source_id) [unique, name: 'uq_keyword_source']
+  }
+}
+
+Table keyword.keyword_metrics {
+  id uuid [pk, default: `gen_random_uuid()`]
+  keyword_id uuid [not null]
+  source_id uuid [not null]
+  search_volume bigint
+  competition numeric(10,4)
+  metric_date date [not null]
+  collected_at timestamptz [not null, default: `now()`]
+  metadata jsonb [not null, default: `'{}'::jsonb`]
+
+  indexes {
+    (keyword_id, source_id, metric_date) [unique, name: 'uq_keyword_metric']
+    (metric_date) [name: 'idx_keyword_metrics_date']
+    (source_id, metric_date) [name: 'idx_keyword_metrics_source_date']
+  }
+
+  checks {
+    `search_volume IS NULL OR search_volume >= 0` [name: 'chk_keyword_search_volume']
+  }
+}
+
+// ============================================================
+// TREND
+// ============================================================
+
+Table trend.topics {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(500) [not null]
+  normalized_name varchar(500) [not null, unique]
+  description text
+  language varchar(10) [not null, default: 'und']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table trend.topic_keywords {
+  topic_id uuid [not null]
+  keyword_id uuid [not null]
+  relevance_score numeric(10,4)
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (topic_id, keyword_id) [pk]
+  }
+}
+
+Table trend.snapshots {
+  id uuid [pk, default: `gen_random_uuid()`]
+  topic_id uuid [not null]
+  source_id uuid [not null]
+  trend_score numeric(12,4)
+  popularity bigint
+  growth_rate numeric(10,4)
+  rank_position int
+  recorded_at timestamptz [not null, default: `now()`]
+  metadata jsonb [not null, default: `'{}'::jsonb`]
+
+  checks {
+    `popularity IS NULL OR popularity >= 0` [name: 'chk_trend_popularity']
+    `rank_position IS NULL OR rank_position > 0` [name: 'chk_trend_rank']
+  }
+
+  indexes {
+    recorded_at [name: 'idx_trend_snapshots_recorded']
+    (topic_id, recorded_at) [name: 'idx_trend_snapshots_topic_recorded']
+    (source_id, recorded_at) [name: 'idx_trend_snapshots_source_recorded']
+  }
+}
+
+// ============================================================
+// SOCIAL MEDIA
+// ============================================================
+
+Table social.accounts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  source_id uuid [not null]
+  external_id varchar(255) [not null]
+  username varchar(255)
+  display_name varchar(255)
+  profile_url text
+  followers_count bigint
+  account_metadata jsonb [not null, default: `'{}'::jsonb`]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (source_id, external_id) [unique, name: 'uq_social_account_external']
+    username [name: 'idx_social_accounts_username']
+  }
+
+  checks {
+    `followers_count IS NULL OR followers_count >= 0` [name: 'chk_followers_count']
+  }
+}
+
+Table social.posts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  source_id uuid [not null]
+  account_id uuid
+  raw_data_id uuid
+  external_id varchar(255) [not null]
+  post_type varchar(50)
+  content text
+  permalink text
+  media_url text
+  content_hash varchar(64)
+  published_at timestamptz
+  post_metadata jsonb [not null, default: `'{}'::jsonb`]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (source_id, external_id) [unique, name: 'uq_social_post_external']
+    published_at [name: 'idx_social_posts_published']
+    (source_id, published_at) [name: 'idx_social_posts_source_published']
+    (account_id, published_at) [name: 'idx_social_posts_account_published']
+    content_hash [name: 'idx_social_posts_content_hash']
+  }
+}
+
+Table social.post_metrics {
+  id uuid [pk, default: `gen_random_uuid()`]
+  post_id uuid [not null]
+  likes_count bigint [not null, default: 0]
+  comments_count bigint [not null, default: 0]
+  shares_count bigint [not null, default: 0]
+  views_count bigint [not null, default: 0]
+  engagement_rate numeric(10,4)
+  recorded_at timestamptz [not null, default: `now()`]
+  metrics_metadata jsonb [not null, default: `'{}'::jsonb`]
+
+  checks {
+    `likes_count >= 0 AND comments_count >= 0 AND shares_count >= 0 AND views_count >= 0` [name: 'chk_social_metrics_nonnegative']
+  }
+
+  indexes {
+    (post_id, recorded_at) [name: 'idx_social_metrics_post_recorded']
+    recorded_at [name: 'idx_social_metrics_recorded']
+  }
+}
+
+Table social.hashtags {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(255) [not null]
+  normalized_name varchar(255) [not null, unique]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table social.post_hashtags {
+  post_id uuid [not null]
+  hashtag_id uuid [not null]
+
+  indexes {
+    (post_id, hashtag_id) [pk]
+    (hashtag_id, post_id) [name: 'idx_social_post_hashtags_hashtag']
+  }
+}
+
+Table social.comments {
+  id uuid [pk, default: `gen_random_uuid()`]
+  post_id uuid [not null]
+  external_id varchar(255)
+  content text
+  published_at timestamptz
+  comment_metadata jsonb [not null, default: `'{}'::jsonb`]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+// ============================================================
+// ANALYTICS
+// ============================================================
+
+Table analytics.daily_summaries {
+  id uuid [pk, default: `gen_random_uuid()`]
+  summary_date date [not null]
+  source_id uuid
+  data_type varchar(30) [not null]
+  total_records bigint [not null, default: 0]
+  metadata jsonb [not null, default: `'{}'::jsonb`]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (summary_date, source_id, data_type) [unique, name: 'uq_daily_summary']
+    (summary_date, data_type) [name: 'idx_daily_summaries_date_type']
+  }
+
+  checks {
+    `total_records >= 0` [name: 'chk_daily_summary_total']
+  }
+}
+
+Table analytics.sentiment_results {
+  id uuid [pk, default: `gen_random_uuid()`]
+  entity_type varchar(30) [not null]
+  entity_id uuid [not null]
+  model_name varchar(150)
+  sentiment varchar(20) [not null]
+  confidence numeric(6,5)
+  analyzed_at timestamptz [not null, default: `now()`]
+  metadata jsonb [not null, default: `'{}'::jsonb`]
+
+  checks {
+    `entity_type IN ('news_article', 'social_post', 'social_comment')` [name: 'chk_sentiment_entity_type']
+    `sentiment IN ('positive', 'negative', 'neutral', 'mixed', 'unknown')` [name: 'chk_sentiment_label']
+    `confidence IS NULL OR confidence BETWEEN 0 AND 1` [name: 'chk_sentiment_confidence']
+  }
+
+  indexes {
+    (entity_type, entity_id, analyzed_at) [name: 'idx_sentiment_entity']
+  }
+}
+
+// ============================================================
+// RELATIONSHIPS
+// ============================================================
+
+// Core
+Ref: core.source_configs.source_id > core.sources.id [delete: cascade]
+Ref: core.categories.parent_id > core.categories.id [delete: set null]
+Ref: core.api_request_logs.api_key_id > core.api_keys.id [delete: set null]
+
+// Scraper
+Ref: scraper.jobs.source_id > core.sources.id [delete: restrict]
+Ref: scraper.job_executions.job_id > scraper.jobs.id [delete: cascade]
+Ref: scraper.job_logs.execution_id > scraper.job_executions.id [delete: cascade]
+Ref: scraper.job_schedules.job_id > scraper.jobs.id [delete: cascade]
+Ref: scraper.raw_data.execution_id > scraper.job_executions.id [delete: restrict]
+Ref: scraper.raw_data.source_id > core.sources.id [delete: restrict]
+Ref: scraper.processing_logs.raw_data_id > scraper.raw_data.id [delete: set null]
+Ref: scraper.scraper_checkpoints.job_id > scraper.jobs.id [delete: cascade]
+
+// News
+Ref: news.articles.source_id > core.sources.id [delete: restrict]
+Ref: news.articles.raw_data_id > scraper.raw_data.id [delete: set null]
+Ref: news.article_contents.article_id - news.articles.id [delete: cascade]
+Ref: news.article_categories.article_id > news.articles.id [delete: cascade]
+Ref: news.article_categories.category_id > core.categories.id [delete: restrict]
+Ref: news.article_tags.article_id > news.articles.id [delete: cascade]
+Ref: news.article_tags.tag_id > core.tags.id [delete: restrict]
+
+// Keyword
+Ref: keyword.keyword_relations.keyword_id > keyword.keywords.id [delete: cascade]
+Ref: keyword.keyword_relations.related_keyword_id > keyword.keywords.id [delete: cascade]
+Ref: keyword.keyword_sources.keyword_id > keyword.keywords.id [delete: cascade]
+Ref: keyword.keyword_sources.source_id > core.sources.id [delete: restrict]
+Ref: keyword.keyword_metrics.keyword_id > keyword.keywords.id [delete: cascade]
+Ref: keyword.keyword_metrics.source_id > core.sources.id [delete: restrict]
+
+// Trend
+Ref: trend.topic_keywords.topic_id > trend.topics.id [delete: cascade]
+Ref: trend.topic_keywords.keyword_id > keyword.keywords.id [delete: cascade]
+Ref: trend.snapshots.topic_id > trend.topics.id [delete: cascade]
+Ref: trend.snapshots.source_id > core.sources.id [delete: restrict]
+
+// Social
+Ref: social.accounts.source_id > core.sources.id [delete: restrict]
+Ref: social.posts.source_id > core.sources.id [delete: restrict]
+Ref: social.posts.account_id > social.accounts.id [delete: set null]
+Ref: social.posts.raw_data_id > scraper.raw_data.id [delete: set null]
+Ref: social.post_metrics.post_id > social.posts.id [delete: cascade]
+Ref: social.post_hashtags.post_id > social.posts.id [delete: cascade]
+Ref: social.post_hashtags.hashtag_id > social.hashtags.id [delete: cascade]
+Ref: social.comments.post_id > social.posts.id [delete: cascade]
+
+// Analytics
+Ref: analytics.daily_summaries.source_id > core.sources.id [delete: set null]
+
+// Note: analytics.sentiment_results.entity_id is polymorphic and intentionally
+// has no database FK; entity_type determines the target table.

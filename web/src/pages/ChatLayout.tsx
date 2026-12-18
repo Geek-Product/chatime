@@ -249,7 +249,7 @@ export default function ChatLayout({ isAdmin = false }: { isAdmin?: boolean }) {
   // ---- side effects: title/icon badges, mark read, stale ids ----
   const totalUnread = unreadData?.unread ?? 0;
   useEffect(() => {
-    document.title = totalUnread > 0 ? `(${totalUnread}) Team Chat` : 'Team Chat';
+    document.title = totalUnread > 0 ? `(${totalUnread}) Chat Time` : 'Chat Time';
     // Same number on the installed app's icon where the Badging API exists.
     syncAppBadge(totalUnread);
   }, [totalUnread]);
@@ -843,7 +843,7 @@ export default function ChatLayout({ isAdmin = false }: { isAdmin?: boolean }) {
           channel={channel}
           members={members}
           meId={me.id}
-          isAdmin={isAdmin}
+          canManageWebhooks={isAdmin || channel.createdBy === me.id}
           onClose={() => setEditChannelOpen(false)}
         />
       )}
