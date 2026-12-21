@@ -203,11 +203,18 @@ jobs:
         shell: bash
         run: |
           umask 077
-          KEY_FILE="$(mktemp "$RUNNER_TEMP/chatime-ssh-key.XXXXXX")"
+
+          SSH_DIR="/tmp/chatime-ssh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${RANDOM}"
+          mkdir -m 700 "$SSH_DIR"
+
+          KEY_FILE="$SSH_DIR/id_ed25519"
+          : > "$KEY_FILE"
           chmod 600 "$KEY_FILE"
           printf '%s\n' "$SSH_KEY" > "$KEY_FILE"
+
           printf 'CHATIME_SSH_KEY_FILE=%s\n' "$KEY_FILE" >> "$GITHUB_ENV"
-          ssh-keygen -y -P '' -f "$KEY_FILE" > /dev/null
+
+          ssh-keygen -y -P '' -f "$KEY_FILE" >/dev/null
 
       - name: Test SSH connection
         env:
