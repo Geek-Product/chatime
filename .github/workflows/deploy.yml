@@ -231,8 +231,10 @@ jobs:
           printf '%s\n' "$SSH_KEY" > "$KEY_FILE"
           chmod 600 "$KEY_FILE"
 
-          if ! ssh-keygen -y -f "$KEY_FILE" >/dev/null 2>&1; then
-            echo "::error::Invalid SSH private key."
+          SSH_KEYGEN_ERROR="$RUNNER_TEMP/ssh-keygen-error"
+          if ! ssh-keygen -y -P '' -f "$KEY_FILE" > /dev/null 2> "$SSH_KEYGEN_ERROR"; then
+            echo "::error::Invalid SSH private key. ssh-keygen details:"
+            sed 's/^/::error::/' "$SSH_KEYGEN_ERROR"
             exit 1
           fi
 
