@@ -197,24 +197,16 @@ jobs:
           NODE_ENV: production
         run: ./scripts/ci/render-env.sh
 
-      - name: Configure SSH
+      - name: Configure SSH agent
         env:
-          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
         shell: bash
         run: |
-          umask 077
-
-          SSH_DIR="/tmp/chatime-ssh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${RANDOM}"
-          mkdir -m 700 "$SSH_DIR"
-
-          KEY_FILE="$SSH_DIR/id_ed25519"
-          : > "$KEY_FILE"
-          chmod 600 "$KEY_FILE"
-          printf '%s\n' "$SSH_KEY" > "$KEY_FILE"
-
-          printf 'CHATIME_SSH_KEY_FILE=%s\n' "$KEY_FILE" >> "$GITHUB_ENV"
-
-          ssh-keygen -y -P '' -f "$KEY_FILE" >/dev/null
+          set -euo pipefail
+          eval "$(ssh-agent -s)"
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+          printf 'SSH_AUTH_SOCK=%s\n' "$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+          printf 'SSH_AGENT_PID=%s\n' "$SSH_AGENT_PID" >> "$GITHUB_ENV"
 
       - name: Test SSH connection
         env:
@@ -224,10 +216,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          KEY_FILE="$CHATIME_SSH_KEY_FILE"
-
           ssh_opts=(
-            -i "$KEY_FILE"
             -p "$SSH_PORT"
             -o StrictHostKeyChecking=no
             -o UserKnownHostsFile=/dev/null
@@ -246,8 +235,7 @@ jobs:
           DATABASE_CHANGED: ${{ needs.changes.outputs.database }}
         run: |
           set -euo pipefail
-          KEY_FILE="$CHATIME_SSH_KEY_FILE"
-          ssh_opts=(-i "$KEY_FILE" -p "$SSH_PORT" \
+          ssh_opts=(-p "$SSH_PORT" \
             -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
             -o ConnectTimeout=10 -o BatchMode=yes)
 
@@ -285,8 +273,7 @@ jobs:
           CHATIME_IMAGE: ghcr.io/geek-product/chatime:main-${{ github.sha }}
         run: |
           set -euo pipefail
-          KEY_FILE="$CHATIME_SSH_KEY_FILE"
-          ssh_opts=(-i "$KEY_FILE" -p "$SSH_PORT" \
+          ssh_opts=(-p "$SSH_PORT" \
             -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
             -o ConnectTimeout=10 -o BatchMode=yes)
 
