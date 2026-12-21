@@ -100,7 +100,6 @@ jobs:
           retention-days: 1
 
   sonarqube:
-    if: ${{ false }} # temporary: test SSH deploy first
     needs: tests
     continue-on-error: true
     runs-on:
