@@ -203,11 +203,11 @@ jobs:
         shell: bash
         run: |
           umask 077
-          SSH_DIR="$RUNNER_TEMP/chatime-ssh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          install -d -m 700 "$SSH_DIR"
-          printf '%s\n' "$SSH_KEY" > "$SSH_DIR/id_ed25519"
-          chmod 600 "$SSH_DIR/id_ed25519"
-          ssh-keygen -y -P '' -f "$SSH_DIR/id_ed25519" > /dev/null
+          KEY_FILE="$(mktemp "$RUNNER_TEMP/chatime-ssh-key.XXXXXX")"
+          chmod 600 "$KEY_FILE"
+          printf '%s\n' "$SSH_KEY" > "$KEY_FILE"
+          printf 'CHATIME_SSH_KEY_FILE=%s\n' "$KEY_FILE" >> "$GITHUB_ENV"
+          ssh-keygen -y -P '' -f "$KEY_FILE" > /dev/null
 
       - name: Test SSH connection
         env:
@@ -217,7 +217,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          KEY_FILE="$RUNNER_TEMP/chatime-ssh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/id_ed25519"
+          KEY_FILE="$CHATIME_SSH_KEY_FILE"
 
           ssh_opts=(
             -i "$KEY_FILE"
@@ -239,7 +239,7 @@ jobs:
           DATABASE_CHANGED: ${{ needs.changes.outputs.database }}
         run: |
           set -euo pipefail
-          KEY_FILE="$RUNNER_TEMP/chatime-ssh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/id_ed25519"
+          KEY_FILE="$CHATIME_SSH_KEY_FILE"
           ssh_opts=(-i "$KEY_FILE" -p "$SSH_PORT" \
             -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
             -o ConnectTimeout=10 -o BatchMode=yes)
@@ -278,7 +278,7 @@ jobs:
           CHATIME_IMAGE: ghcr.io/geek-product/chatime:main-${{ github.sha }}
         run: |
           set -euo pipefail
-          KEY_FILE="$RUNNER_TEMP/chatime-ssh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/id_ed25519"
+          KEY_FILE="$CHATIME_SSH_KEY_FILE"
           ssh_opts=(-i "$KEY_FILE" -p "$SSH_PORT" \
             -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
             -o ConnectTimeout=10 -o BatchMode=yes)
