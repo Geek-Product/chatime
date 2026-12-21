@@ -197,46 +197,16 @@ jobs:
           NODE_ENV: production
         run: ./scripts/ci/render-env.sh
 
-      - name: Check SSH secret presence
+      - name: Configure SSH
         env:
           SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        shell: bash
         run: |
-          set -euo pipefail
-          test -n "$SSH_KEY" || {
-            echo "::error::SSH_PRIVATE_KEY kosong di job ini"
-            exit 1
-          }
-          printf 'length=%s\n' "${#SSH_KEY}"
-          printf 'first_line=%s\n' "${SSH_KEY%%$'\n'*}" | sed 's/=.*/=***/'
-          printf 'newline_count=%s\n' "$(awk 'END { print NR - 1 }' <<< "$SSH_KEY")"
-
-      - name: Prepare SSH
-        env:
-          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-        run: |
-          set -euo pipefail
           umask 077
-
-          KEY_FILE="$RUNNER_TEMP/chatime-deploy-key"
-
-          SSH_KEY="${SSH_KEY//$'\r'/}"
-          if [[ "$SSH_KEY" == *'\n'* ]]; then
-            SSH_KEY="${SSH_KEY//\n/$'\n'}"
-          fi
-          SSH_KEY="${SSH_KEY#\"}"
-          SSH_KEY="${SSH_KEY%\"}"
-          SSH_KEY="${SSH_KEY#\'}"
-          SSH_KEY="${SSH_KEY%\'}"
-
-          printf '%s\n' "$SSH_KEY" > "$KEY_FILE"
-          chmod 600 "$KEY_FILE"
-
-          SSH_KEYGEN_ERROR="$RUNNER_TEMP/ssh-keygen-error"
-          if ! ssh-keygen -y -P '' -f "$KEY_FILE" > /dev/null 2> "$SSH_KEYGEN_ERROR"; then
-            echo "::error::Invalid SSH private key. ssh-keygen details:"
-            sed 's/^/::error::/' "$SSH_KEYGEN_ERROR"
-            exit 1
-          fi
+          install -d -m 700 "$RUNNER_TEMP/ssh"
+          printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/ssh/id_ed25519"
+          chmod 600 "$RUNNER_TEMP/ssh/id_ed25519"
+          ssh-keygen -y -P '' -f "$RUNNER_TEMP/ssh/id_ed25519" > /dev/null
 
       - name: Test SSH connection
         env:
@@ -246,7 +216,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          KEY_FILE="$RUNNER_TEMP/chatime-deploy-key"
+          KEY_FILE="$RUNNER_TEMP/ssh/id_ed25519"
 
           ssh_opts=(
             -i "$KEY_FILE"
@@ -268,7 +238,7 @@ jobs:
           DATABASE_CHANGED: ${{ needs.changes.outputs.database }}
         run: |
           set -euo pipefail
-          KEY_FILE="$RUNNER_TEMP/chatime-deploy-key"
+          KEY_FILE="$RUNNER_TEMP/ssh/id_ed25519"
           ssh_opts=(-i "$KEY_FILE" -p "$SSH_PORT" \
             -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
             -o ConnectTimeout=10 -o BatchMode=yes)
@@ -307,7 +277,7 @@ jobs:
           CHATIME_IMAGE: ghcr.io/geek-product/chatime:main-${{ github.sha }}
         run: |
           set -euo pipefail
-          KEY_FILE="$RUNNER_TEMP/chatime-deploy-key"
+          KEY_FILE="$RUNNER_TEMP/ssh/id_ed25519"
           ssh_opts=(-i "$KEY_FILE" -p "$SSH_PORT" \
             -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
             -o ConnectTimeout=10 -o BatchMode=yes)
