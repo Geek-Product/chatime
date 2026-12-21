@@ -196,6 +196,19 @@ jobs:
           NODE_ENV: production
         run: ./scripts/ci/render-env.sh
 
+      - name: Check SSH secret presence
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$SSH_KEY" || {
+            echo "::error::SSH_PRIVATE_KEY kosong di job ini"
+            exit 1
+          }
+          printf 'length=%s\n' "${#SSH_KEY}"
+          printf 'first_line=%s\n' "${SSH_KEY%%$'\n'*}" | sed 's/=.*/=***/'
+          printf 'newline_count=%s\n' "$(grep -o $'\n' <<< "$SSH_KEY" | wc -l)"
+
       - name: Prepare SSH
         env:
           SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
