@@ -99,7 +99,9 @@ jobs:
           path: server/coverage/lcov.info
           retention-days: 1
 
+  # Disabled temporarily: SonarQube runner is blocking CI/CD progress.
   sonarqube:
+    if: false
     needs: tests
     continue-on-error: true
     runs-on:
@@ -130,11 +132,10 @@ jobs:
         run: rm -f .env.infisical
 
   build-push:
-    needs: [tests, sonarqube, migration-test]
+    needs: [tests, migration-test]
     if: |
       always() &&
       needs.tests.result == 'success' &&
-      (needs.sonarqube.result == 'success' || needs.sonarqube.result == 'failure' || needs.sonarqube.result == 'skipped') &&
       (needs.migration-test.result == 'success' || needs.migration-test.result == 'skipped')
     runs-on:
       group: "server local"
