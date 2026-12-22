@@ -18,7 +18,12 @@ const PERSISTED_QUERIES = new Set([
 export function restoreOfflineCache(qc: QueryClient) {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) hydrate(qc, JSON.parse(raw) as DehydratedState);
+    if (raw) {
+      const state = JSON.parse(raw) as DehydratedState;
+      // Persisted snapshots are fallback data only; never treat them as fresh after reload.
+      for (const query of state.queries) query.state.dataUpdatedAt = 0;
+      hydrate(qc, state);
+    }
   } catch {
     try {
       localStorage.removeItem(STORAGE_KEY);
