@@ -206,7 +206,8 @@ export default function ChatLayout({ isAdmin = false }: { isAdmin?: boolean }) {
       const page = conversation
         ? await api.get<MessagesPage>(`/dms/${conversation.id}/messages?limit=${DM_PAGE_SIZE}`)
         : await api.get<MessagesPage>(`/channels/${channel!.id}/messages?limit=${PAGE_SIZE}`);
-      setPendingPage((prev) => (prev?.key === (conversation?.id ?? channel?.id) ? prev : null));
+      const key = conversation?.id ?? channel?.id;
+      setPendingPage((prev) => (prev?.key === key ? null : prev));
       return page;
     },
     enabled: Boolean(conversation || channel),
